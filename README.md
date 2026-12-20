@@ -2,17 +2,34 @@
 
 Web-App für die Umbauten bei einem Theaterstück, für iPhone und iPad.
 
-- Szenen mit ungefährer Dauer anlegen, dazu den Umbau danach: Titel und Aufgaben (eine pro Zeile).
-- Im Ablauf läuft ein Countdown. Eine einstellbare Zeit vor Szenenende blinkt der ganze Bildschirm (Standard: Gelb).
-- Ein Tipp beendet das Blinken. Dann stehen die Aufgaben groß auf weißem Grund.
-- „Umbau erledigt“ startet die nächste Szene, bis zum Ende.
+## So funktioniert's
 
-Alles steckt in `index.html`, ohne Build-Schritt. Gespeichert wird im Browser des Geräts (localStorage).
+1. Szenen in der richtigen Reihenfolge anlegen, jeweils mit ungefährer Dauer.
+2. Nach jeder Szene eintragen, was umgebaut wird: Titel und Aufgaben, eine pro Zeile.
+   Was vor einem Doppelpunkt steht, wird fett, z. B. **Anna:** Sofa raus.
+3. „Ablauf starten“, wenn die erste Szene beginnt.
+4. Eine einstellbare Zeit vor Szenenende blinkt der ganze Bildschirm (Standard: Gelb).
+   Antippen – dann steht in Ruhe da, was zu tun ist.
+5. Nach dem Umbau „Umbau fertig“ tippen. Die Zeit der nächsten Szene läuft.
+
+Fehltipps lassen sich über „Rückgängig“ zurücknehmen. Über „Menü“ im Ablauf kann man die Zeit
+anhalten, eine Szene neu beginnen lassen, zu einer Szene springen oder die dunkle Ansicht einschalten.
+
+## Vor der Vorstellung
+
+- Automatische Sperre auf „Nie“ stellen (Einstellungen → Anzeige & Helligkeit), sonst geht der Bildschirm aus.
+- Helligkeit herunterdrehen und das Gerät so hinlegen, dass das Blinken nicht in den Saal leuchtet.
+- Nach einem Update ist die neue Fassung beim übernächsten Öffnen da. Versionsnummer steht unten in den Einstellungen.
+
+## Technik
+
+- Alles steckt in `index.html`, ohne Build-Schritt. Gespeichert wird im Browser des Geräts (localStorage).
+- `sw.js` sorgt dafür, dass die App auch ohne Netz startet. Bei jeder neuen Fassung die Versionsnummer
+  in `index.html` (`VERSION`) und in `sw.js` (`SPEICHER`) erhöhen.
+- Schrift: Archivo (`schrift/`, SIL Open Font License, siehe `schrift/OFL.txt`).
 
 ## Auf iPhone/iPad installieren
 
-1. GitHub Pages einschalten: Settings → Pages → „Deploy from a branch“, Branch `main`, Ordner `/ (root)`.
-2. Die Seite (`https://<benutzer>.github.io/umbau-taktgeber/`) in Safari öffnen.
+1. GitHub Pages: Settings → Pages → „Deploy from a branch“, Branch `main`, Ordner `/ (root)`.
+2. Die Seite in Safari öffnen.
 3. Teilen → „Zum Home-Bildschirm“.
-
-Während der Vorstellung am besten die automatische Sperre auf „Nie“ stellen.
