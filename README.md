@@ -8,6 +8,7 @@ Web-App für die Umbauten bei einem Theaterstück, für iPhone und iPad.
 2. Nach jeder Szene eintragen, was umgebaut wird: Titel und Aufgaben.
    Jede Aufgabe lässt sich einer oder mehreren Personen zuordnen (Namen antippen).
    Das Team legst du in den Einstellungen unter „Team“ an oder direkt bei einer Aufgabe mit „+ Person“.
+   Unter „Ich bin …“ (Einstellungen oder Menü im Ablauf, beim ersten Start wird gefragt) wählt jedes Gerät seine Person: eigene Aufgaben werden hervorgehoben, fremde abgeschwächt, und der Alarm nennt die erste eigene Aufgabe.
 3. „Ablauf starten“, wenn die erste Szene beginnt.
 4. Eine einstellbare Zeit vor Szenenende blinkt der ganze Bildschirm (Standard: Gelb).
    Antippen – dann steht in Ruhe da, was zu tun ist.
@@ -20,6 +21,7 @@ anhalten, eine Szene neu beginnen lassen, zu einer Szene springen oder die dunkl
 
 - Automatische Sperre auf „Nie“ stellen (Einstellungen → Anzeige & Helligkeit), sonst geht der Bildschirm aus.
 - Helligkeit herunterdrehen und das Gerät so hinlegen, dass das Blinken nicht in den Saal leuchtet.
+- Offene Seitenbühne? In den Einstellungen „Dezent blinken“ einschalten: Dann blinkt nur ein farbiger Rahmen. Ab Szenenende blinkt es ohnehin nicht mehr.
 - Nach einem Update ist die neue Fassung beim übernächsten Öffnen da. Versionsnummer steht unten in den Einstellungen.
 
 ## Technik

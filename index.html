@@ -3,6 +3,12 @@
   Umbau-Taktgeber
 
   Änderungsliste
+  v0.9 · 20.12.2026 · „Ich bin …“: pro Gerät eine Person wählen (Einstellungen,
+                      Menü im Ablauf, Abfrage beim ersten Start). Eigene Aufgaben
+                      hervorgehoben, fremde abgeschwächt, Alarm nennt die erste
+                      eigene Aufgabe. Nach Testrunden: Knöpfe kleben unten,
+                      „Dezent blinken“, Alarm ab Szenenende ruhig, mitwachsende
+                      Aufgabenfelder, klarere Texte, kompaktere Umbau-Uhr.
   v0.8 · 20.12.2026 · Team: Personen in den Einstellungen anlegen, jede Aufgabe
                       einer oder mehreren Personen zuordnen (farbige Namen).
                       Aufgaben sind jetzt einzelne Zeilen statt eines Textfelds;
@@ -60,7 +66,7 @@
 /* Dunkel: gedämpft, damit auf der Hinterbühne nichts leuchtet */
 :root.dunkel .tk.voll{background:var(--sf2);color:var(--ink)}
 :root.dunkel .schalter[aria-checked=true] i{background:#2c6b3c}
-:root.dunkel{--bg:#000;--ink:#cfcfcf;--mut:#7d7d7d;--line:#222;--sf:#111;--sf2:#1c1c1c;--rot:#e0525a;--ok:#1d1d1d;--okInk:#e2e2e2;--gelb:#1d1d1d;--gelbInk:var(--blink);color-scheme:dark}
+:root.dunkel{--bg:#000;--ink:#cfcfcf;--mut:#7d7d7d;--line:#222;--sf:#111;--sf2:#1c1c1c;--rot:#e0525a;--ok:#c9c9c4;--okInk:#000;--gelb:#1d1d1d;--gelbInk:var(--blink);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Archivo,system-ui,-apple-system,"Helvetica Neue",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -75,7 +81,7 @@ svg{display:block}
 
 /* Kopfleiste */
 .kopf{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) max(var(--padR),calc((100% - 728px)/2)) 8px max(var(--pad),calc((100% - 728px)/2));border-bottom:1px solid var(--line)}
-.kopf h1{flex:1;margin:0;font-size:22px;font-weight:800;font-stretch:110%;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kopf h1{flex:1;margin:0;font-size:22px;font-weight:800;font-stretch:110%;line-height:1.1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .kopf.mitte h1{text-align:center;font-size:17px}
 .kopf.mitte>.platz{flex:0 0 88px}
 .kopf.mitte>button{flex:0 0 auto;min-width:88px}
@@ -205,7 +211,7 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 .vorschau .t{font-weight:800;font-size:19px;margin-top:2px;line-height:1.25}
 .vorschau ol{margin:8px 0 0;padding-left:22px;font-size:clamp(16px,1.9vw,21px);opacity:.8}
 .vorschau li{margin:3px 0}
-.steuer{margin-top:auto;padding-top:20px;display:grid;gap:10px}
+.steuer{margin-top:auto;padding-top:14px;display:grid;gap:10px}
 .steuer .klein{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .steuer .klein button{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--sf);font-weight:700;font-size:16px;color:var(--mut)}
 .steuer .gross{min-height:68px;border-radius:16px;background:var(--sf);font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 16px;line-height:1.2}
@@ -218,24 +224,41 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 /* Personen */
 .pp{display:inline-flex;align-items:center;font-size:.8em;font-weight:800;line-height:1;padding:.28em .6em;border-radius:20px;background:var(--pf);color:#fff;white-space:nowrap}
 .pp i{display:none}
+@media(max-width:600px){.kopf h1{font-size:19px}}
+.pp.alle{background:none;color:var(--mut);box-shadow:0 0 0 1.5px var(--line) inset}
 .dunkel .pp{opacity:.85}
 .pers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .aufgaben .pers,.vorschau .pers{display:inline-flex;margin:0 0 0 8px;vertical-align:.12em}
 .vorschau .pers{margin-left:6px;vertical-align:.05em}
 .vorschau .pp{font-size:14px}
-.tasks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.task{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.ichwahl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ichchip{min-height:40px;padding:0 16px;border-radius:22px;font-weight:700;font-size:16px;background:var(--sf);color:var(--ink);box-shadow:0 0 0 1.5px var(--line) inset}
+.ichchip[aria-pressed="true"]{background:var(--pf,var(--ink));color:#fff;box-shadow:none}
+.dunkel .ichchip[aria-pressed="true"]:not([style]){color:var(--bg)}
+.ichzeile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;font-weight:700;font-size:17px;color:var(--mut)}
+.ichzeile .pp{font-size:15px}
+.aufgaben.mit-ich li{padding-left:14px}
+.aufgaben li.meins{font-weight:800;box-shadow:inset 6px 0 0 var(--pf);background:color-mix(in srgb,var(--pf) 9%,transparent)}
+.aufgaben li.fremd,.vorschau li.fremd{opacity:.55}
+.dunkel .aufgaben li.fremd,.dunkel .vorschau li.fremd{opacity:.65}
+.vorschau li.meins{font-weight:800}
+#alarm .a5{font-size:clamp(20px,5vw,34px);font-weight:800;margin-top:12px;max-width:24ch;line-height:1.15}
+#alarm .a5 .mehr{white-space:nowrap;opacity:.8}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.task{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px 6px 6px}
 .taskzeile{display:flex;align-items:center;gap:6px}
 .taskzeile .tnr{width:1.6em;text-align:center;font-weight:800;color:var(--mut);flex:none}
-.taskzeile input{border:0!important;box-shadow:none!important;padding:8px 4px;background:transparent}
+.taskzeile textarea{border:0!important;box-shadow:none!important;padding:9px 4px;background:transparent;min-height:0;resize:none;overflow:hidden;line-height:1.3;display:block}
+.taskzeile{align-items:flex-start}.taskzeile .tnr{padding-top:9px}
 .taskzeile .weg{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--mut);flex:none}
 .taskzeile .weg svg{width:20px;height:20px}
-.pchips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 2px 2px}
-.pchips button,.pchips input{min-height:40px;padding:0 12px;border-radius:18px;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--sf);display:inline-flex;align-items:center;gap:6px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 2px 4px}
+.pchips button,.pchips input{min-height:40px;padding:0 11px;border-radius:18px;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--sf);display:inline-flex;align-items:center;gap:6px}
 .pchips button i{width:10px;height:10px;border-radius:50%;background:var(--pf)}
 .pchips button[aria-pressed=true]{background:var(--pf);border-color:var(--pf);color:#fff}
 .pchips button[aria-pressed=true] i{background:#fff}
 .pchips .plus{color:var(--mut);background:none;border-style:dashed}
+.pchips .plus.rund{width:40px;padding:0;justify-content:center;font-size:22px;font-weight:500}
 .pchips input{width:150px;font-size:16px;background:var(--bg)}
 .tasknew{text-align:center;margin-top:10px;width:100%;min-height:48px;border-radius:12px;border:2px dashed var(--line);font-weight:700;color:var(--mut)}
 .team{display:grid;gap:8px}
@@ -247,8 +270,10 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 .team .weg svg{width:20px;height:20px}
 .team .anz{font-size:13px;color:var(--mut);white-space:nowrap}
 .keine{color:var(--mut);margin-top:18px}
-.weiter{margin-top:auto;padding-top:20px;display:grid;gap:10px}
-.weiter .zusatz{min-height:46px;border-radius:12px;background:var(--sf);font-weight:700;font-size:16px;color:var(--mut);display:flex;align-items:center;justify-content:center}
+.weiter,.steuer{position:sticky;bottom:0;z-index:3;background:var(--bg);margin-bottom:calc(-14px - env(safe-area-inset-bottom));padding-bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 -14px 14px -6px var(--bg)}
+.weiter{margin-top:auto;padding-top:14px;display:grid;gap:10px}
+.weiter .zusatz small{display:block;font-size:13px;font-weight:600;opacity:.8}
+.weiter .zusatz{margin-bottom:8px;flex-direction:column;line-height:1.2;padding:6px 10px;min-height:52px;border-radius:12px;background:var(--sf);font-weight:700;font-size:16px;color:var(--mut);display:flex;align-items:center;justify-content:center}
 .weiter .haupt{width:100%;min-height:82px;font-size:clamp(21px,4.6vw,28px)}
 .ende{flex:1;display:grid;place-content:center;text-align:center;gap:6px;padding:24px}
 .ende .uhr{font-size:clamp(64px,18vw,150px);margin:6px 0 20px}
@@ -269,6 +294,11 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 #alarm .a3{font-size:clamp(40px,12vw,110px);font-weight:800;margin-top:10px}
 #alarm .a4{font-size:clamp(18px,4vw,26px);font-weight:700;margin-top:24px;border:3px solid currentColor;border-radius:40px;padding:10px 24px}
 @keyframes blink{0%{background:var(--blink);color:#000}50%{background:#000;color:var(--blink)}}
+/* Dezent: schwarze Fläche, nur ein dicker Rahmen blinkt */
+#alarm.dezent{animation-name:rahmen;background:#000;color:var(--blink)}
+@keyframes rahmen{0%{box-shadow:inset 0 0 0 22px var(--blink)}50%{box-shadow:inset 0 0 0 22px #000}}
+/* Ab Szenenende ruhig: kein Blitzen mehr in den Umbau hinein */
+#alarm.ruhig{animation:none;background:#000;color:var(--blink);box-shadow:inset 0 0 0 10px var(--blink)}
 
 /* Rückfrage und Hinweis-Leiste */
 #frage{position:fixed;inset:0;z-index:60;background:#000a;display:none;align-items:flex-end;justify-content:center;padding:16px}
@@ -282,8 +312,22 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 #frage .knoepfe .ja.rot{background:var(--rot);color:#fff}
 #toast{position:fixed;left:50%;bottom:calc(156px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:12px;font-weight:600;font-size:16px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 6px 24px #0004}
 #toast.an{display:flex}
-#alarm.an~#toast{bottom:auto;top:calc(16px + env(safe-area-inset-top))}
+#alarm.an~#toast,body.imLauf #toast{bottom:auto;top:calc(16px + env(safe-area-inset-top))}
 #toast button{min-height:46px;padding:0 16px;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:800;flex:none}
+@media(max-width:879px),(orientation:portrait){
+  .imUmbau .uhr.mittel{font-size:clamp(48px,14vw,96px)}
+  .imUmbau .uhrlabel{margin-top:8px}
+  .imUmbau .szname{font-size:clamp(24px,5.6vw,40px)}
+  .imUmbau .aufgaben{margin-top:12px}
+  .imUmbau .aufgaben li{padding-top:11px;padding-bottom:11px}
+}
+@media(max-height:700px) and (max-width:879px){
+  .imUmbau .ubkopf{display:none}
+  .imUmbau .szname{margin-top:0!important;font-size:24px}
+  .imUmbau .uhr.mittel{font-size:52px}
+  .imUmbau .uhrlabel{margin-top:4px}
+}
+:root.dunkel .weiter .haupt{background:#000;color:var(--ink);box-shadow:inset 0 0 0 3px var(--blink)}
 @media(prefers-reduced-motion:reduce){.schalter i,.schalter i::after{transition:none}}
 </style>
 </head>
@@ -296,7 +340,7 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 
 <script>
 {
-const VERSION = "0.8";
+const VERSION = "0.9";
 const PFARBEN = ["#2563eb", "#db2777", "#059669", "#d97706", "#7c3aed", "#0891b2", "#dc2626", "#65a30d"];
 const LS = "umbau.daten", LR = "umbau.lauf", LH = "umbau.starthinweis";
 const FARBEN = [["#FFE600", "Gelb"], ["#FF8C00", "Orange"], ["#FF2D2D", "Rot"], ["#FF00D4", "Pink"], ["#00E5FF", "Cyan"], ["#39FF14", "Grün"]];
@@ -323,6 +367,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+let ich = lsGet("umbau.ich") || ""; // Person dieses Geräts (wird nicht abgeglichen)
 const kopie = o => JSON.parse(JSON.stringify(o));
 
 function mmss(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
@@ -350,7 +395,7 @@ function beispiel() {
   };
 }
 function norm(d) {
-  const g = Object.assign({ titel: "Mein Stück", vorwarnung: 30, farbe: "#FFE600", ton: false, dunkel: false, geaendert: 0, personen: [], szenen: [] }, d || {});
+  const g = Object.assign({ titel: "Mein Stück", vorwarnung: 30, farbe: "#FFE600", ton: false, dunkel: false, dezent: false, geaendert: 0, personen: [], szenen: [] }, d || {});
   g.personen = (Array.isArray(g.personen) ? g.personen : []).map((p, i) => Object.assign({ id: uid(), name: "", farbe: PFARBEN[i % PFARBEN.length] }, p));
   g.szenen = (Array.isArray(g.szenen) ? g.szenen : []).map(s => {
     const x = Object.assign({ id: uid(), name: "", dauer: 300, vorwarnung: null, umbauTitel: "", aufgaben: [] }, s);
@@ -425,9 +470,25 @@ const pName = p => p.name.trim() || "Ohne Namen";
 // Farbige Namen hinter einer Aufgabe
 function personenHtml(a) {
   const ps = a.personen.map(person).filter(Boolean);
-  return ps.length ? `<span class="pers">${ps.map(p => `<span class="pp" style="--pf:${p.farbe}"><i></i>${esc(pName(p))}</span>`).join("")}</span>` : "";
+  return ps.length ? `<span class="pers">${ps.map(p => `<span class="pp" style="--pf:${p.farbe}"><i></i>${esc(pName(p))}</span>`).join("")}</span>`
+    : D.personen.length ? '<span class="pers"><span class="pp alle">alle</span></span>' : "";
 }
 const aufgabeVoll = a => `<span class="txt">${aufgabeHtml(a.text)}</span>${personenHtml(a)}`;
+const ichP = () => ich ? person(ich) : null;
+// "meins" = mir zugeordnet, "fremd" = nur anderen zugeordnet, sonst normal
+const zuord = a => { const p = ichP(); if (!p || !a.personen.length) return ""; return a.personen.includes(p.id) ? "meins" : "fremd"; };
+const zuordStil = a => zuord(a) === "meins" ? ` class="meins" style="--pf:${ichP().farbe}"` : zuord(a) === "fremd" ? ' class="fremd"' : "";
+function ichAuswahl(wo) {
+  if (!D.personen.length) return "";
+  const k = (id, txt, farbe) => `<button class="ichchip" data-act="ich" data-p="${id}" data-wo="${wo}" aria-pressed="${wo !== "start" && (ichP() ? ich : "") === id}"${farbe ? ` style="--pf:${farbe}"` : ""}>${txt}</button>`;
+  return `<div class="ichwahl">${k("", wo === "start" ? "Alle (keine Hervorhebung)" : "Alle")}${D.personen.map(p => k(p.id, esc(pName(p)), p.farbe)).join("")}</div>`;
+}
+function ichZeile(liste) {
+  const p = ichP(); if (!p) return "";
+  const n = liste.filter(a => a.personen.includes(p.id)).length, alle = liste.filter(a => !a.personen.length).length;
+  const t = (n ? n + (n === 1 ? " Aufgabe" : " Aufgaben") + " für dich" : "Keine eigene Aufgabe") + (alle ? ` · ${alle} für alle` : "");
+  return `<div class="ichzeile"><span class="pp" style="--pf:${p.farbe}">${esc(pName(p))}</span><span>${t}</span></div>`;
+}
 const szName = (s, i) => s.name.trim() || "Szene " + (i + 1);
 const ubName = (s, i) => s.umbauTitel.trim() || "Umbau nach " + szName(s, i);
 const gesamt = () => D.szenen.reduce((a, s) => a + (+s.dauer || 0), 0);
@@ -499,14 +560,18 @@ function zeit() {
   const f = $("fuel"); if (f) f.style.width = anteil;
   const g = $("gJetzt"); if (g) g.style.width = anteil;
   const ul = $("ubLabel"), uu = $("ubUhr");
-  if (ul && uu) { ul.textContent = r > 0 ? "Szene endet in ca." : "Umbau läuft seit"; uu.textContent = mmss(r > 0 ? Math.ceil(r) : -r); }
-  const sa = $("szeneAus"); if (sa) sa.textContent = r > 0 ? "Szene ist schon aus – Uhr auf 0" : "Szene ist erst jetzt aus – Uhr auf 0";
+  if (ul && uu) { ul.textContent = r > 0 ? "Gleich – Szene endet in ca." : "Umbau läuft seit"; uu.textContent = mmss(r > 0 ? Math.ceil(r) : -r); }
+  const sa = $("szeneAus"); if (sa) sa.innerHTML = r > 0 ? "Szene ist schon zu Ende<small>Umbau-Uhr startet jetzt</small>" : "Szene ist erst jetzt zu Ende<small>Umbau-Uhr startet neu</small>";
   const a3 = $("a3"); if (a3) a3.textContent = txt;
-  const gz = $("gesamtzeit"); if (gz) gz.textContent = "Gesamt " + mmss((Date.now() - R.beginn) / 1000);
+  if (R.phase === "alarm") {
+    $("alarm").classList.toggle("ruhig", r <= 0);
+    const a4 = $("alarm").querySelector(".a4"); if (a4) a4.textContent = r <= 0 ? "Szene überzieht · Tippen, um zu lesen" : "Tippen, um zu lesen";
+  }
+  const gz = $("gesamtzeit"); if (gz) gz.textContent = "Seit Beginn " + mmss((Date.now() - R.beginn) / 1000);
   const wl = $("warnLabel");
   if (wl) wl.textContent = R.pause != null ? "Angehalten"
     : hatUmbau(s) ? (r > vorw(s) ? "Blinkt in " + mmss(Math.ceil(r - vorw(s))) : "Blinkt jetzt")
-    : D.szenen[R.idx + 1] ? (r > 0 ? "Weiter bei 0:00 von selbst" : "") : (r > 0 ? "Letzte Szene" : "Läuft über die Zeit");
+    : D.szenen[R.idx + 1] ? (r > 5 ? "Weiter bei 0:00 von selbst" : r > 0 ? "Gleich geht es von selbst weiter" : "") : (r > 0 ? "Letzte Szene" : "Läuft über die Zeit");
 }
 
 /* Ton (optional) */
@@ -540,12 +605,15 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { wa
 /* ---------- Ansichten ---------- */
 function render() {
   design();
+  document.body.classList.toggle("imUmbau", view === "lauf" && !!R && R.phase === "umbau");
+  document.body.classList.toggle("imLauf", view === "lauf" && !!R);
   if (view === "lauf" && R) renderLauf(); else { view = "liste"; renderListe(); }
   const a = $("alarm");
   if (view === "lauf" && R && R.phase === "alarm") {
     const s = D.szenen[R.idx];
-    a.innerHTML = `<div class="a1">UMBAU</div><div class="a2">${esc(ubName(s, R.idx))}</div><div class="a3 zahl" id="a3"></div><div class="a4">Tippen, um zu lesen</div>`;
-    a.classList.add("an"); zeit();
+    const p = ichP(), meine = p ? aufgabenVon(s).filter(x => x.personen.includes(p.id)) : [], n = meine.length;
+    a.innerHTML = `<div class="a1">UMBAU</div><div class="a2">${esc(ubName(s, R.idx))}</div>${p ? `<div class="a5">${esc(pName(p))}: ${n ? esc(meine[0].text.replace(/\*/g, "")) + (n > 1 ? ` <span class="mehr">und ${n - 1} weitere</span>` : "") : "keine eigene Aufgabe"}</div>` : ""}<div class="a3 zahl" id="a3"></div><div class="a4">Tippen, um zu lesen</div>`;
+    a.classList.toggle("dezent", !!D.dezent); a.classList.add("an"); zeit();
   } else if (!a.dataset.test) a.classList.remove("an");
 }
 
@@ -567,7 +635,7 @@ function renderListe() {
     return `<li class="sz"><button class="zeile" data-act="${sortier ? "" : "szBearb"}" data-i="${i}"><span class="pkt">${i + 1}</span>
         <span class="nm">${esc(szName(s, i))}</span>${sortier ? "" : `<span class="du zahl">${dauerText(s.dauer)}</span>`}</button>${rechts}</li>${ub}`;
   }).join("");
-  const kopfKnoepfe = sortier ? "" : `${n > 1 ? `<button class="tk" data-act="sortieren" aria-label="Reihenfolge ändern">${ICON.sort}</button>` : ""}
+  const kopfKnoepfe = sortier ? "" : `${n > 1 ? `<button class="tk" data-act="sortieren" aria-label="Sortieren">${ICON.sort}<span class="breitnur">Sortieren</span></button>` : ""}
       <button class="tk" data-act="einstellungen" aria-label="Einstellungen">${ICON.zahnrad}</button>`;
   $("app").innerHTML = `
     <header class="kopf"><h1>${sortier ? "Reihenfolge ändern" : esc(D.titel || "Mein Stück")}</h1>${kopfKnoepfe}</header>
@@ -610,7 +678,7 @@ function renderLauf() {
   } else if (R.phase === "szene") {
     const liste = aufgabenVon(s), d = +s.dauer || 1, w = Math.min(100, vorw(s) / d * 100);
     const vorschau = hatUmbau(s)
-      ? `<div class="vorschau"><div class="k">Danach umbauen</div><div class="t">${esc(ubName(s, R.idx))}</div>${liste.length ? `<ol>${liste.map(a => `<li>${aufgabeVoll(a)}</li>`).join("")}</ol>` : ""}</div>`
+      ? `<div class="vorschau"><div class="k">Danach umbauen</div><div class="t">${esc(ubName(s, R.idx))}</div>${liste.length ? `<ol>${liste.map(a => `<li${zuordStil(a)}>${aufgabeVoll(a)}</li>`).join("")}</ol>` : ""}</div>`
       : `<div class="vorschau ohne"><div class="k">Danach</div><div class="t">${nx ? "Kein Umbau, weiter mit " + esc(szName(nx, R.idx + 1)) : "Letzte Szene, danach Schluss"}</div></div>`;
     inhalt = `<div class="links">
         <div class="marke"><span class="live ${R.pause != null ? "aus" : ""}"></span>${R.pause != null ? "Zeit angehalten" : "Szene läuft"}</div>
@@ -636,7 +704,7 @@ function renderLauf() {
         <div class="zeitzeile zahl"><span>nach ${esc(szName(s, R.idx))}</span><span id="gesamtzeit"></span></div>
       </div>
       <div class="rechts">
-        ${liste.length ? `<ol class="aufgaben">${liste.map(a => `<li><span>${aufgabeVoll(a)}</span></li>`).join("")}</ol>` : '<p class="keine">Keine einzelnen Aufgaben eingetragen.</p>'}
+        ${liste.length ? ichZeile(liste) + `<ol class="aufgaben${ichP() ? " mit-ich" : ""}">${liste.map(a => `<li${zuordStil(a)}><span>${aufgabeVoll(a)}</span></li>`).join("")}</ol>` : '<p class="keine">Keine einzelnen Aufgaben eingetragen.</p>'}
         <div class="weiter">${R.endeGesetzt ? "" : '<button class="zusatz" data-act="szeneAus" id="szeneAus"></button>'}<button class="haupt" data-act="weiter"><span>Umbau fertig${nx ? `<small>Weiter mit Szene ${R.idx + 2} · ${dauerText(nx.dauer)}</small>` : "<small>Danach ist der Ablauf beendet</small>"}</span></button></div>
       </div>`;
   }
@@ -649,9 +717,12 @@ function renderLauf() {
 /* ---------- Blätter ---------- */
 function blattAuf(html, art) {
   const neu = blattArt !== art;
+  const st = $("blatt").scrollTop;
   blattArt = art; $("blatt").innerHTML = html; $("blatt").classList.add("auf"); toastWeg();
-  if (neu) $("blatt").scrollTop = 0;
+  document.querySelectorAll("#blatt textarea[data-t]").forEach(hoehe);
+  $("blatt").scrollTop = neu ? 0 : st;
 }
+function hoehe(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
 function blattWeg() { blattArt = null; $("blatt").classList.remove("auf"); $("blatt").innerHTML = ""; }
 function blattZu() {
   if (blattArt === "einst") {
@@ -673,7 +744,7 @@ function tasksHtml(s) {
   if (!s.aufgaben.length) return "";
   return `<ol class="tasks">${s.aufgaben.map((a, k) => `<li class="task">
     <div class="taskzeile"><span class="tnr">${k + 1}</span>
-      <input type="text" data-t="${k}" value="${esc(a.text)}" placeholder="Aufgabe, z. B. Sofa nach links" enterkeyhint="next" autocomplete="off" aria-label="Aufgabe ${k + 1}">
+      <textarea rows="1" data-t="${k}" placeholder="Aufgabe, z. B. Sofa nach links" enterkeyhint="next" autocomplete="off" aria-label="Aufgabe ${k + 1}">${esc(a.text)}</textarea>
       <button class="weg" data-act="taskWeg" data-k="${k}" aria-label="Aufgabe ${k + 1} löschen">${ICON.x}</button></div>
     <div class="pchips" role="group" aria-label="Wer macht Aufgabe ${k + 1}?">${D.personen.map(p => chipHtml(p, k, a.personen.includes(p.id))).join("")}${plusHtml(k)}</div>
   </li>`).join("")}</ol>`;
@@ -706,7 +777,7 @@ function blattSzene(i, fokus) {
       <div class="feld"><span class="lab">Was ist zu tun – und wer?</span>
         ${tasksHtml(s)}
         <button class="tasknew" data-act="taskNeu">+ Aufgabe</button>
-        <small>${D.personen.length ? "Namen antippen, um Personen zuzuordnen – mehrere sind möglich. Eine neue Aufgabe übernimmt die Personen der vorherigen." : "Mit „+ Person“ legst du Leute an, die beim Umbau helfen. Sie stehen dann bei jeder Aufgabe zur Auswahl."}</small>
+        <small>${D.personen.length ? (D.szenen.some(x => x.aufgaben.some(a => a.personen.length)) ? "" : "Namen antippen, um Personen zuzuordnen – mehrere sind möglich. Eine neue Aufgabe übernimmt die Personen der vorherigen.") : "Mit „+ Person“ legst du Leute an, die beim Umbau helfen. Sie stehen dann bei jeder Aufgabe zur Auswahl."}</small>
         <small>Leer lassen = kein Umbau. Theaterpause? Als Umbau mit Titel „Pause“ eintragen.</small></div>
       <div class="feld"><span class="lab">Blinken wie lange vor Szenenende?</span>
         <div class="chips" role="group" aria-label="Vorwarnung">
@@ -729,6 +800,8 @@ function blattSzene(i, fokus) {
 
 function blattEinstellungen() {
   blattAuf(`${kopfBlatt("Einstellungen")}${inhaltBlatt(`
+    ${D.personen.length ? `<section class="abschnitt"><h2>Ich bin …</h2><div class="gruppe"><div class="feld">
+      <small>Deine Aufgaben werden im Umbau hervorgehoben. Gilt nur für dieses Gerät.</small>${ichAuswahl("e")}</div></div></section>` : ""}
     <section class="abschnitt"><h2>Stück</h2><div class="gruppe">
       <div class="feld"><label for="eTitel">Name des Stücks</label><input type="text" id="eTitel" data-e="titel" value="${esc(D.titel)}" enterkeyhint="done" autocomplete="off"></div>
     </div></section>
@@ -751,8 +824,9 @@ function blattEinstellungen() {
         <div class="farben">${FARBEN.map(([f, nm]) => `<button data-act="farbe" data-f="${f}" aria-pressed="${f === D.farbe}" style="background:${f}" aria-label="${nm}"></button>`).join("")}</div></div>
     </div>
     <div class="liste" style="margin-top:10px">
+      <button class="schalter" role="switch" aria-checked="${!!D.dezent}" data-act="dezent"><span>Dezent blinken<span class="unter">Schwarzer Bildschirm, nur ein farbiger Rahmen blinkt. Für offene Seitenbühnen. Ab Szenenende blinkt es in beiden Fällen nicht mehr.</span></span><i></i></button>
       <button data-act="testblink"><span>Blinken ausprobieren</span><span class="wert">${ICON.play}</span></button>
-      <button class="schalter" role="switch" aria-checked="${!!D.ton}" data-act="ton"><span>Zusätzlich piepen<span class="unter">Nur hörbar, wenn das Gerät nicht stumm geschaltet ist.</span></span><i></i></button>
+      <button class="schalter" role="switch" aria-checked="${!!D.ton}" data-act="ton"><span>Zusätzlich piepen<span class="unter">Nur hörbar, wenn das Gerät nicht stumm geschaltet ist. Vibrieren können Web-Apps auf dem iPhone nicht – in der Tasche merkst du also nichts. Gerät sichtbar ablegen.</span></span><i></i></button>
     </div></section>
     <section class="abschnitt"><h2>Anzeige</h2><div class="liste">
       <button class="schalter" role="switch" aria-checked="${!!D.dunkel}" data-act="dunkel"><span>Dunkle Ansicht<span class="unter">Schwarzer Hintergrund und gedämpfte Schrift, auch beim Lesen der Aufgaben. Gegen Lichtschein auf der Hinterbühne.</span></span><i></i></button>
@@ -795,12 +869,13 @@ function blattLaufMenu() {
   blattAuf(`${kopfBlatt("Menü", "Zurück")}${inhaltBlatt(`
     ${laeuft ? `<section class="abschnitt"><div class="aktionen">
       ${R.phase === "szene" ? `<button data-act="pause" class="breit">${R.pause != null ? ICON.play + "Zeit weiterlaufen lassen" : ICON.pause + "Zeit anhalten"}</button>` : ""}
-      <button data-act="neuBeginnen" class="breit">${ICON.neu}Szene ${R.idx + 1} beginnt jetzt (Zeit neu)</button>
+      <button data-act="neuBeginnen" class="breit">${ICON.neu}Szene ${R.idx + 1} von vorn zählen (volle Dauer)</button>
       <button data-act="szBearbLauf" class="breit">Szene ${R.idx + 1} bearbeiten</button>
     </div></section>` : ""}
     <section class="abschnitt"><div class="liste">
       <button class="schalter" role="switch" aria-checked="${!!D.dunkel}" data-act="dunkel"><span>Dunkle Ansicht</span><i></i></button>
     </div></section>
+    ${D.personen.length ? `<section class="abschnitt"><h2>Ich bin …</h2>${ichAuswahl("m")}</section>` : ""}
     <section class="abschnitt"><h2>Zu Szene springen</h2><div class="liste">
       ${D.szenen.map((x, i) => `<button data-act="springe" data-i="${i}"><span><b>${i + 1}</b>&nbsp; ${esc(szName(x, i))}${i === R.idx && R.phase !== "ende" ? ' <span class="mut">(jetzt)</span>' : ""}</span><span class="wert zahl">${dauerText(x.dauer)}</span></button>`).join("")}
     </div><p class="mut" style="font-size:14px;margin:8px 2px">Die gewählte Szene beginnt sofort mit ihrer vollen Dauer.</p></section>
@@ -825,7 +900,8 @@ $("blatt").addEventListener("input", e => {
     speichern(); vorwHinweis();
   } else if (t.dataset.t !== undefined && bi >= 0) {
     const a = D.szenen[bi]?.aufgaben[+t.dataset.t]; if (!a) return;
-    a.text = t.value; speichern();
+    if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, " ");
+    a.text = t.value; hoehe(t); speichern();
   } else if (t.dataset.pn !== undefined) {
     const p = D.personen[+t.dataset.pn]; if (!p) return;
     p.name = t.value; speichern();
@@ -846,7 +922,7 @@ $("blatt").addEventListener("paste", e => {
 // Neue Person direkt an Ort und Stelle einfügen, ohne das Blatt neu aufzubauen
 // (sonst ginge ein gleichzeitiger Tipp auf einen anderen Knopf verloren)
 const chipHtml = (p, k, an) => `<button data-act="taskPerson" data-k="${k}" data-p="${p.id}" aria-pressed="${an}" style="--pf:${p.farbe}"><i></i>${esc(pName(p))}</button>`;
-const plusHtml = k => `<button class="plus" data-act="personHier" data-k="${k}">+ Person</button>`;
+const plusHtml = k => D.personen.length ? `<button class="plus rund" data-act="personHier" data-k="${k}" aria-label="Neue Person">+</button>` : `<button class="plus" data-act="personHier" data-k="${k}">+ Person</button>`;
 function personHierFertig(inp) {
   if (!inp || inp.dataset.fertig) return;
   inp.dataset.fertig = "1";
@@ -863,7 +939,7 @@ function personHierFertig(inp) {
 }
 $("blatt").addEventListener("focusout", e => { if (e.target.dataset?.pneu !== undefined) personHierFertig(e.target); });
 $("blatt").addEventListener("keydown", e => {
-  if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+  if (e.key !== "Enter" || !(e.target.tagName === "INPUT" || e.target.dataset.t !== undefined)) return;
   e.preventDefault();
   const t = e.target;
   if (t.dataset.t !== undefined && bi >= 0) {
@@ -879,7 +955,15 @@ function verschiebe(i, d) {
   [D.szenen[i], D.szenen[j]] = [D.szenen[j], D.szenen[i]]; speichern(); return j;
 }
 function ablaufText() { return JSON.stringify({ app: "umbau-taktgeber", titel: D.titel, vorwarnung: D.vorwarnung, farbe: D.farbe, personen: D.personen, szenen: D.szenen }); }
+let startK = 0;
 function losGehts(k) {
+  if (D.personen.length && !ichP() && !lsGet("umbau.ichgefragt")) {
+    startK = k;
+    blattAuf(`${kopfBlatt("Wer bist du?", "Später", "ichSpaeter").replace("tk voll", "tk")}${inhaltBlatt(`<section class="abschnitt"><div class="gruppe"><div class="feld">
+      <span class="lab">Ich bin …</span><small>Namen antippen – dann geht’s los. Deine Aufgaben werden dann im Umbau hervorgehoben. Gilt nur für dieses Gerät und lässt sich jederzeit im Menü ändern.</small>
+      ${ichAuswahl("start")}</div></div></section>`)}`, "ichstart");
+    return;
+  }
   if (lsGet(LH)) { R = null; starte(k); return; }
   frage("Bevor es losgeht:\nStell in den Geräte-Einstellungen unter „Anzeige & Helligkeit“ die automatische Sperre auf „Nie“. Sonst geht der Bildschirm aus und es blinkt nichts.", "Verstanden, starten",
     () => { lsSet(LH, "1"); R = null; starte(k); });
@@ -988,11 +1072,17 @@ document.addEventListener("click", e => {
     }
     case "farbe": D.farbe = b.dataset.f; speichern(); design(); blattEinstellungen(); break;
     case "ton": D.ton = !D.ton; speichern(); b.setAttribute("aria-checked", D.ton); if (D.ton) { audioFreigeben(); piep(true); } break;
+    case "ich": ich = b.dataset.p; lsSet("umbau.ich", ich || null);
+      if (b.dataset.wo === "start") { lsSet("umbau.ichgefragt", "1"); blattWeg(); losGehts(startK); break; }
+      b.parentNode.querySelectorAll(".ichchip").forEach(x => x.setAttribute("aria-pressed", x === b));
+      if (view === "lauf" && R) render(); break;
+    case "ichSpaeter": lsSet("umbau.ichgefragt", "1"); blattWeg(); losGehts(startK); break;
+    case "dezent": D.dezent = !D.dezent; speichern(); b.setAttribute("aria-checked", D.dezent); break;
     case "dunkel": D.dunkel = !D.dunkel; speichern(); b.setAttribute("aria-checked", D.dunkel); design(); break;
     case "testblink": {
       const a = $("alarm"); a.dataset.test = "1";
       a.innerHTML = '<div class="a1">UMBAU</div><div class="a2">So sieht die Vorwarnung aus</div><div class="a4">Tippen zum Beenden</div>';
-      a.classList.add("an"); if (D.ton) { audioFreigeben(); piep(true); } break;
+      a.classList.toggle("dezent", !!D.dezent); a.classList.remove("ruhig"); a.classList.add("an"); if (D.ton) { audioFreigeben(); piep(true); } break;
     }
     case "teilen":
       navigator.share({ title: "Ablauf: " + D.titel, text: ablaufText() }).catch(() => {});
@@ -1008,12 +1098,12 @@ document.addEventListener("click", e => {
       try { neu = JSON.parse($("eImport").value.trim()); if (!neu || !Array.isArray(neu.szenen)) throw 0; }
       catch (x) { frage("Das sieht nicht nach einem weitergegebenen Ablauf aus. Bitte den ganzen Text einfügen.", "", null); break; }
       frage("Aktuellen Ablauf durch den eingefügten ersetzen (" + neu.szenen.length + " Szenen)?", "Ersetzen", () => {
-        const alt = D; delete neu.app; D = norm(Object.assign(neu, { ton: D.ton, dunkel: D.dunkel })); speichern(); blattZu();
+        const alt = D; delete neu.app; D = norm(Object.assign(neu, { ton: D.ton, dunkel: D.dunkel, dezent: D.dezent })); speichern(); blattZu();
         toast("Ablauf übernommen", () => { D = alt; speichern(); render(); });
       }); break;
     }
     case "beispiel": {
-      const alt = D; D = Object.assign(beispiel(), { ton: D.ton, dunkel: D.dunkel, farbe: D.farbe });
+      const alt = D; D = Object.assign(beispiel(), { ton: D.ton, dunkel: D.dunkel, dezent: D.dezent, farbe: D.farbe });
       lsSet(LS, JSON.stringify(D)); blattZu();
       toast("Beispiel geladen", () => { D = alt; speichern(); render(); }); break;
     }
