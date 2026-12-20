@@ -5,8 +5,9 @@ Web-App für die Umbauten bei einem Theaterstück, für iPhone und iPad.
 ## So funktioniert's
 
 1. Szenen in der richtigen Reihenfolge anlegen, jeweils mit ungefährer Dauer.
-2. Nach jeder Szene eintragen, was umgebaut wird: Titel und Aufgaben, eine pro Zeile.
-   Was vor einem Doppelpunkt steht, wird fett, z. B. **Anna:** Sofa raus.
+2. Nach jeder Szene eintragen, was umgebaut wird: Titel und Aufgaben.
+   Jede Aufgabe lässt sich einer oder mehreren Personen zuordnen (Namen antippen).
+   Das Team legst du in den Einstellungen unter „Team“ an oder direkt bei einer Aufgabe mit „+ Person“.
 3. „Ablauf starten“, wenn die erste Szene beginnt.
 4. Eine einstellbare Zeit vor Szenenende blinkt der ganze Bildschirm (Standard: Gelb).
    Antippen – dann steht in Ruhe da, was zu tun ist.

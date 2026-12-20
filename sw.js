@@ -1,7 +1,7 @@
 // Umbau-Taktgeber: läuft auch ohne Netz.
 // Antwortet sofort aus dem Speicher und holt im Hintergrund die neueste Fassung.
 // Eine neue Fassung ist damit beim übernächsten Öffnen da.
-const SPEICHER = "umbau-v7";
+const SPEICHER = "umbau-v8";
 const DATEIEN = ["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-512.png", "schrift/archivo.woff2"];
 
 self.addEventListener("install", e => {

@@ -3,6 +3,10 @@
   Umbau-Taktgeber
 
   Änderungsliste
+  v0.8 · 20.12.2026 · Team: Personen in den Einstellungen anlegen, jede Aufgabe
+                      einer oder mehreren Personen zuordnen (farbige Namen).
+                      Aufgaben sind jetzt einzelne Zeilen statt eines Textfelds;
+                      bisherige Abläufe werden automatisch übernommen.
   v0.7 · 20.12.2026 · Dritte Testrunde: Szenen ohne Umbau holen verpasste Zeit
                       nach (Bildschirm aus), Rückfragen schließen beim Blinken,
                       Rückgängig-Leiste rückt beim Blinken nach oben, Knopf
@@ -211,6 +215,37 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 .aufgaben li{counter-increment:a;display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:10px;padding:14px 2px;border-bottom:1px solid var(--line);font-size:clamp(21px,4.2vw,30px);font-weight:500;line-height:1.25}
 .aufgaben li::before{content:counter(a);font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
 .aufgaben b,.vorschau b{font-weight:800}
+/* Personen */
+.pp{display:inline-flex;align-items:center;font-size:.8em;font-weight:800;line-height:1;padding:.28em .6em;border-radius:20px;background:var(--pf);color:#fff;white-space:nowrap}
+.pp i{display:none}
+.dunkel .pp{opacity:.85}
+.pers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.aufgaben .pers,.vorschau .pers{display:inline-flex;margin:0 0 0 8px;vertical-align:.12em}
+.vorschau .pers{margin-left:6px;vertical-align:.05em}
+.vorschau .pp{font-size:14px}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.task{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.taskzeile{display:flex;align-items:center;gap:6px}
+.taskzeile .tnr{width:1.6em;text-align:center;font-weight:800;color:var(--mut);flex:none}
+.taskzeile input{border:0!important;box-shadow:none!important;padding:8px 4px;background:transparent}
+.taskzeile .weg{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--mut);flex:none}
+.taskzeile .weg svg{width:20px;height:20px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 2px 2px}
+.pchips button,.pchips input{min-height:40px;padding:0 12px;border-radius:18px;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--sf);display:inline-flex;align-items:center;gap:6px}
+.pchips button i{width:10px;height:10px;border-radius:50%;background:var(--pf)}
+.pchips button[aria-pressed=true]{background:var(--pf);border-color:var(--pf);color:#fff}
+.pchips button[aria-pressed=true] i{background:#fff}
+.pchips .plus{color:var(--mut);background:none;border-style:dashed}
+.pchips input{width:150px;font-size:16px;background:var(--bg)}
+.tasknew{text-align:center;margin-top:10px;width:100%;min-height:48px;border-radius:12px;border:2px dashed var(--line);font-weight:700;color:var(--mut)}
+.team{display:grid;gap:8px}
+.team .zeile2{display:flex;align-items:center;gap:8px}
+.team .farbpunkt{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.team .farbpunkt i{width:22px;height:22px;border-radius:50%;background:var(--pf);box-shadow:0 0 0 1px #0002 inset}
+.team input{flex:1}
+.team .weg{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--mut);flex:none}
+.team .weg svg{width:20px;height:20px}
+.team .anz{font-size:13px;color:var(--mut);white-space:nowrap}
 .keine{color:var(--mut);margin-top:18px}
 .weiter{margin-top:auto;padding-top:20px;display:grid;gap:10px}
 .weiter .zusatz{min-height:46px;border-radius:12px;background:var(--sf);font-weight:700;font-size:16px;color:var(--mut);display:flex;align-items:center;justify-content:center}
@@ -261,7 +296,8 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 
 <script>
 {
-const VERSION = "0.7";
+const VERSION = "0.8";
+const PFARBEN = ["#2563eb", "#db2777", "#059669", "#d97706", "#7c3aed", "#0891b2", "#dc2626", "#65a30d"];
 const LS = "umbau.daten", LR = "umbau.lauf", LH = "umbau.starthinweis";
 const FARBEN = [["#FFE600", "Gelb"], ["#FF8C00", "Orange"], ["#FF2D2D", "Rot"], ["#FF00D4", "Pink"], ["#00E5FF", "Cyan"], ["#39FF14", "Grün"]];
 const VORW = [15, 30, 45, 60, 90, 120];
@@ -276,6 +312,7 @@ const ICON = {
   kopie: I('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
   muell: I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
   weiter: I('<path d="M9 5l7 7-7 7"/>'),
+  x: I('<path d="M6 6l12 12M18 6L6 18"/>'),
   teilen: I('<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'),
   neu: I('<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>'),
   sort: I('<path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/>')
@@ -298,21 +335,37 @@ function aufgabeHtml(a) {
   return m ? `<b>${esc(m[1])}:</b> ${esc(m[2])}` : esc(a);
 }
 
+const A = (text, ...personen) => ({ id: uid(), text, personen });
 function beispiel() {
   return {
     titel: "Beispielstück", vorwarnung: 30, farbe: "#FFE600", ton: false, dunkel: false, geaendert: 0,
+    personen: [{ id: "p1", name: "Anna", farbe: PFARBEN[0] }, { id: "p2", name: "Tom", farbe: PFARBEN[1] }, { id: "p3", name: "Lisa", farbe: PFARBEN[2] }],
     szenen: [
       { id: uid(), name: "1. Akt – Wohnzimmer", dauer: 12 * 60, vorwarnung: null, umbauTitel: "Wohnzimmer → Garten",
-        aufgaben: "Anna: Sofa nach hinten links\nTom: Teppich einrollen und raus\nGartenbank in die Mitte\nBlumenkübel rechts vorne" },
+        aufgaben: [A("Sofa nach hinten links", "p1", "p2"), A("Teppich einrollen und raus", "p2"), A("Gartenbank in die Mitte", "p1", "p2"), A("Blumenkübel rechts vorne", "p3")] },
       { id: uid(), name: "2. Akt – Garten", dauer: 9 * 60, vorwarnung: 45, umbauTitel: "Garten → Küche",
-        aufgaben: "Gartenbank raus\nKüchentisch und 2 Stühle rein\nTom: Telefon auf den Tisch (Requisite!)\nLampe über dem Tisch einschalten" },
-      { id: uid(), name: "3. Akt – Küche", dauer: 15 * 60, vorwarnung: null, umbauTitel: "", aufgaben: "" }
+        aufgaben: [A("Gartenbank raus", "p1", "p2"), A("Küchentisch und 2 Stühle rein", "p1", "p3"), A("Telefon auf den Tisch (Requisite!)", "p2"), A("Lampe über dem Tisch einschalten", "p3")] },
+      { id: uid(), name: "3. Akt – Küche", dauer: 15 * 60, vorwarnung: null, umbauTitel: "", aufgaben: [] }
     ]
   };
 }
 function norm(d) {
-  const g = Object.assign({ titel: "Mein Stück", vorwarnung: 30, farbe: "#FFE600", ton: false, dunkel: false, geaendert: 0, szenen: [] }, d || {});
-  g.szenen = (Array.isArray(g.szenen) ? g.szenen : []).map(s => Object.assign({ id: uid(), name: "", dauer: 300, vorwarnung: null, umbauTitel: "", aufgaben: "" }, s));
+  const g = Object.assign({ titel: "Mein Stück", vorwarnung: 30, farbe: "#FFE600", ton: false, dunkel: false, geaendert: 0, personen: [], szenen: [] }, d || {});
+  g.personen = (Array.isArray(g.personen) ? g.personen : []).map((p, i) => Object.assign({ id: uid(), name: "", farbe: PFARBEN[i % PFARBEN.length] }, p));
+  g.szenen = (Array.isArray(g.szenen) ? g.szenen : []).map(s => {
+    const x = Object.assign({ id: uid(), name: "", dauer: 300, vorwarnung: null, umbauTitel: "", aufgaben: [] }, s);
+    // Ältere Fassungen: Aufgaben als Text, eine pro Zeile
+    if (typeof x.aufgaben === "string") x.aufgaben = x.aufgaben.split("\n").map(t => t.trim()).filter(Boolean).map(t => A(t));
+    x.aufgaben = (Array.isArray(x.aufgaben) ? x.aufgaben : []).map(a => {
+      const y = Object.assign({ id: uid(), text: "", personen: [] }, a);
+      // „Anna: Sofa raus“ → Anna zuordnen, wenn sie im Team ist
+      const m = y.text.match(/^([^:]{1,28}):\s*(.+)$/);
+      const p = m && g.personen.find(q => q.name.trim().toLowerCase() === m[1].trim().toLowerCase());
+      if (p) { y.text = m[2]; if (!y.personen.includes(p.id)) y.personen.push(p.id); }
+      return y;
+    });
+    return x;
+  });
   return g;
 }
 
@@ -365,8 +418,16 @@ async function kontoSchreiben() {
 /* ---------- Hilfen ---------- */
 const eigeneVorw = s => s.vorwarnung !== null && s.vorwarnung !== "" && !isNaN(s.vorwarnung);
 const vorw = s => eigeneVorw(s) ? +s.vorwarnung : +D.vorwarnung;
-const hatUmbau = s => !!(s && (s.umbauTitel.trim() || s.aufgaben.trim()));
-const aufgabenVon = s => s.aufgaben.split("\n").map(x => x.trim()).filter(Boolean);
+const aufgabenVon = s => s.aufgaben.filter(a => a.text.trim());
+const hatUmbau = s => !!(s && (s.umbauTitel.trim() || aufgabenVon(s).length));
+const person = id => D.personen.find(p => p.id === id);
+const pName = p => p.name.trim() || "Ohne Namen";
+// Farbige Namen hinter einer Aufgabe
+function personenHtml(a) {
+  const ps = a.personen.map(person).filter(Boolean);
+  return ps.length ? `<span class="pers">${ps.map(p => `<span class="pp" style="--pf:${p.farbe}"><i></i>${esc(pName(p))}</span>`).join("")}</span>` : "";
+}
+const aufgabeVoll = a => `<span class="txt">${aufgabeHtml(a.text)}</span>${personenHtml(a)}`;
 const szName = (s, i) => s.name.trim() || "Szene " + (i + 1);
 const ubName = (s, i) => s.umbauTitel.trim() || "Umbau nach " + szName(s, i);
 const gesamt = () => D.szenen.reduce((a, s) => a + (+s.dauer || 0), 0);
@@ -496,7 +557,8 @@ function renderListe() {
     const ub = hatUmbau(s)
       ? `<li class="ub"><button class="zeile" data-act="ubBearb" data-i="${i}"><span class="pkt"><i class="streifen"></i></span>
           <span class="karte"><span class="t">${esc(ubName(s, i))}</span>
-          <span class="m">${a ? a + (a === 1 ? " Aufgabe" : " Aufgaben") + " · " : ""}blinkt ${sekText(vorw(s))} vorher</span></span></button></li>`
+          <span class="m">${a ? a + (a === 1 ? " Aufgabe" : " Aufgaben") + " · " : ""}${(() => { const ns = [...new Set(aufgabenVon(s).flatMap(x => x.personen))].map(person).filter(Boolean).map(pName); const ohne = D.personen.length ? aufgabenVon(s).filter(x => !x.personen.length).length : 0;
+            return (ns.length ? esc(ns.join(", ")) + " · " : "") + (ohne ? `<span class="warnung">${ohne} ohne Person</span> · ` : ""); })()}blinkt ${sekText(vorw(s))} vorher</span></span></button></li>`
       : `<li class="ub leer"><button class="zeile" data-act="ubBearb" data-i="${i}"><span class="pkt"><i></i></span>
           <span class="karte">${i === n - 1 ? "+ Umbau nach Schluss (z. B. Abbau)" : "kein Umbau · + eintragen"}</span></button></li>`;
     const rechts = sortier
@@ -548,7 +610,7 @@ function renderLauf() {
   } else if (R.phase === "szene") {
     const liste = aufgabenVon(s), d = +s.dauer || 1, w = Math.min(100, vorw(s) / d * 100);
     const vorschau = hatUmbau(s)
-      ? `<div class="vorschau"><div class="k">Danach umbauen</div><div class="t">${esc(ubName(s, R.idx))}</div>${liste.length ? `<ol>${liste.map(a => `<li>${aufgabeHtml(a)}</li>`).join("")}</ol>` : ""}</div>`
+      ? `<div class="vorschau"><div class="k">Danach umbauen</div><div class="t">${esc(ubName(s, R.idx))}</div>${liste.length ? `<ol>${liste.map(a => `<li>${aufgabeVoll(a)}</li>`).join("")}</ol>` : ""}</div>`
       : `<div class="vorschau ohne"><div class="k">Danach</div><div class="t">${nx ? "Kein Umbau, weiter mit " + esc(szName(nx, R.idx + 1)) : "Letzte Szene, danach Schluss"}</div></div>`;
     inhalt = `<div class="links">
         <div class="marke"><span class="live ${R.pause != null ? "aus" : ""}"></span>${R.pause != null ? "Zeit angehalten" : "Szene läuft"}</div>
@@ -574,7 +636,7 @@ function renderLauf() {
         <div class="zeitzeile zahl"><span>nach ${esc(szName(s, R.idx))}</span><span id="gesamtzeit"></span></div>
       </div>
       <div class="rechts">
-        ${liste.length ? `<ol class="aufgaben">${liste.map(a => `<li><span>${aufgabeHtml(a)}</span></li>`).join("")}</ol>` : '<p class="keine">Keine einzelnen Aufgaben eingetragen.</p>'}
+        ${liste.length ? `<ol class="aufgaben">${liste.map(a => `<li><span>${aufgabeVoll(a)}</span></li>`).join("")}</ol>` : '<p class="keine">Keine einzelnen Aufgaben eingetragen.</p>'}
         <div class="weiter">${R.endeGesetzt ? "" : '<button class="zusatz" data-act="szeneAus" id="szeneAus"></button>'}<button class="haupt" data-act="weiter"><span>Umbau fertig${nx ? `<small>Weiter mit Szene ${R.idx + 2} · ${dauerText(nx.dauer)}</small>` : "<small>Danach ist der Ablauf beendet</small>"}</span></button></div>
       </div>`;
   }
@@ -592,6 +654,12 @@ function blattAuf(html, art) {
 }
 function blattWeg() { blattArt = null; $("blatt").classList.remove("auf"); $("blatt").innerHTML = ""; }
 function blattZu() {
+  if (blattArt === "einst") {
+    const benutzt = new Set(D.szenen.flatMap(s => s.aufgaben.flatMap(a => a.personen)));
+    const vorher = D.personen.length;
+    D.personen = D.personen.filter(p => p.name.trim() || benutzt.has(p.id));
+    if (D.personen.length !== vorher) speichern();
+  }
   blattWeg();
   if (wartetAufFremd) { D = wartetAufFremd; wartetAufFremd = null; lsSet(LS, JSON.stringify(D)); }
   render();
@@ -601,6 +669,21 @@ const kopfBlatt = (titel, knopf = "Fertig", act = "blattzu") =>
 const inhaltBlatt = html => `<div class="inhalt" style="padding-bottom:calc(40px + env(safe-area-inset-bottom))">${html}</div>`;
 
 let bi = -1;
+function tasksHtml(s) {
+  if (!s.aufgaben.length) return "";
+  return `<ol class="tasks">${s.aufgaben.map((a, k) => `<li class="task">
+    <div class="taskzeile"><span class="tnr">${k + 1}</span>
+      <input type="text" data-t="${k}" value="${esc(a.text)}" placeholder="Aufgabe, z. B. Sofa nach links" enterkeyhint="next" autocomplete="off" aria-label="Aufgabe ${k + 1}">
+      <button class="weg" data-act="taskWeg" data-k="${k}" aria-label="Aufgabe ${k + 1} löschen">${ICON.x}</button></div>
+    <div class="pchips" role="group" aria-label="Wer macht Aufgabe ${k + 1}?">${D.personen.map(p => chipHtml(p, k, a.personen.includes(p.id))).join("")}${plusHtml(k)}</div>
+  </li>`).join("")}</ol>`;
+}
+// Sofort fokussieren (iOS öffnet die Tastatur nur direkt beim Tippen)
+function fokusTask(k) { const e = document.querySelector(`[data-t="${k}"]`); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }
+function neuePerson(name) {
+  const p = { id: uid(), name: name.trim(), farbe: PFARBEN[D.personen.length % PFARBEN.length] };
+  D.personen.push(p); return p;
+}
 function vorwHinweis() {
   const s = D.szenen[bi], e = $("vorwWarn"); if (!s || !e) return;
   const zuLang = hatUmbau(s) && vorw(s) >= (+s.dauer || 0);
@@ -620,9 +703,10 @@ function blattSzene(i, fokus) {
     </div></section>
     <section class="abschnitt" id="abUmbau"><div class="abtitel"><i class="streifen"></i>Umbau nach dieser Szene</div><div class="gruppe ub">
       <div class="feld"><label for="fUT">Titel</label><input type="text" id="fUT" data-f="umbauTitel" value="${esc(s.umbauTitel)}" placeholder="z. B. Wohnzimmer → Garten" enterkeyhint="done" autocomplete="off"></div>
-      <div class="feld"><label for="fAuf">Was ist zu tun?</label>
-        <textarea id="fAuf" data-f="aufgaben" placeholder="Eine Aufgabe pro Zeile, z. B.&#10;Anna: Sofa nach hinten links&#10;Teppich raus&#10;Gartenbank rein">${esc(s.aufgaben)}</textarea>
-        <small>Eine Aufgabe pro Zeile. <b>Anna:</b> am Anfang wird fett.</small>
+      <div class="feld"><span class="lab">Was ist zu tun – und wer?</span>
+        ${tasksHtml(s)}
+        <button class="tasknew" data-act="taskNeu">+ Aufgabe</button>
+        <small>${D.personen.length ? "Namen antippen, um Personen zuzuordnen – mehrere sind möglich. Eine neue Aufgabe übernimmt die Personen der vorherigen." : "Mit „+ Person“ legst du Leute an, die beim Umbau helfen. Sie stehen dann bei jeder Aufgabe zur Auswahl."}</small>
         <small>Leer lassen = kein Umbau. Theaterpause? Als Umbau mit Titel „Pause“ eintragen.</small></div>
       <div class="feld"><span class="lab">Blinken wie lange vor Szenenende?</span>
         <div class="chips" role="group" aria-label="Vorwarnung">
@@ -639,7 +723,7 @@ function blattSzene(i, fokus) {
   vorwHinweis();
   if (fokus === "umbau") {
     $("abUmbau")?.scrollIntoView({ block: "start" });
-    if (!hatUmbau(s)) setTimeout(() => $("fUT")?.focus(), 60);
+    if (!hatUmbau(s)) $("fUT")?.focus({ preventScroll: true });
   }
 }
 
@@ -647,6 +731,17 @@ function blattEinstellungen() {
   blattAuf(`${kopfBlatt("Einstellungen")}${inhaltBlatt(`
     <section class="abschnitt"><h2>Stück</h2><div class="gruppe">
       <div class="feld"><label for="eTitel">Name des Stücks</label><input type="text" id="eTitel" data-e="titel" value="${esc(D.titel)}" enterkeyhint="done" autocomplete="off"></div>
+    </div></section>
+    <section class="abschnitt" id="abTeam"><h2>Team</h2><div class="gruppe">
+      <div class="feld"><small>Wer hilft beim Umbau? Diese Personen kannst du bei jeder Aufgabe zuordnen.</small>
+        ${D.personen.length ? `<div class="team">${D.personen.map((p, k) => {
+          const n = D.szenen.reduce((z, s) => z + aufgabenVon(s).filter(a => a.personen.includes(p.id)).length, 0);
+          return `<div class="zeile2"><button class="farbpunkt" data-act="pFarbe" data-k="${k}" style="--pf:${p.farbe}" aria-label="Farbe von ${esc(pName(p))} ändern"><i></i></button>
+            <input type="text" data-pn="${k}" value="${esc(p.name)}" placeholder="Name" enterkeyhint="done" autocomplete="off" aria-label="Name">
+            <span class="anz">${n} Aufg.</span>
+            <button class="weg" data-act="pWeg" data-k="${k}" aria-label="${esc(pName(p))} entfernen">${ICON.x}</button></div>`;
+        }).join("")}</div>` : ""}
+        <div class="aktionen" style="margin-top:4px"><button class="breit hell" data-act="pNeu">+ Person hinzufügen</button></div></div>
     </div></section>
     <section class="abschnitt"><h2>Warnsignal</h2><div class="gruppe">
       <div class="feld"><span class="lab">Blinken wie lange vor Szenenende?</span>
@@ -669,7 +764,7 @@ function blattEinstellungen() {
     </div></section>
     <section class="abschnitt"><h2>So funktioniert’s</h2><div class="gruppe text"><ol>
       <li>Szenen in der richtigen Reihenfolge anlegen, jeweils mit ungefährer Dauer.</li>
-      <li>Nach jeder Szene eintragen, was umgebaut wird.</li>
+      <li>Nach jeder Szene eintragen, was umgebaut wird – und wer es macht.</li>
       <li>„Ablauf starten“ tippen, wenn die erste Szene beginnt.</li>
       <li>Kurz vor Szenenende blinkt der ganze Bildschirm. Antippen – dann steht da in Ruhe, was zu tun ist.</li>
       <li>Nach dem Umbau „Umbau fertig“ tippen. Die Zeit der nächsten Szene läuft.</li>
@@ -728,17 +823,62 @@ $("blatt").addEventListener("input", e => {
     }
     else s[f] = t.value;
     speichern(); vorwHinweis();
+  } else if (t.dataset.t !== undefined && bi >= 0) {
+    const a = D.szenen[bi]?.aufgaben[+t.dataset.t]; if (!a) return;
+    a.text = t.value; speichern();
+  } else if (t.dataset.pn !== undefined) {
+    const p = D.personen[+t.dataset.pn]; if (!p) return;
+    p.name = t.value; speichern();
   } else if (t.dataset.e) { D[t.dataset.e] = t.value; speichern(); }
 });
+// Mehrzeilig eingefügter Text in einer Aufgabe wird zu mehreren Aufgaben
+$("blatt").addEventListener("paste", e => {
+  const t = e.target; if (t.dataset?.t === undefined || bi < 0) return;
+  const txt = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+  const zeilen = txt.split(/\r?\n/).map(z => z.trim()).filter(Boolean);
+  if (zeilen.length < 2) return;
+  e.preventDefault();
+  const s = D.szenen[bi], k = +t.dataset.t, a = s.aufgaben[k];
+  a.text = (a.text + zeilen[0]).trim();
+  s.aufgaben.splice(k + 1, 0, ...zeilen.slice(1).map(z => A(z)));
+  speichern(); blattSzene(bi); fokusTask(k + zeilen.length - 1);
+});
+// Neue Person direkt an Ort und Stelle einfügen, ohne das Blatt neu aufzubauen
+// (sonst ginge ein gleichzeitiger Tipp auf einen anderen Knopf verloren)
+const chipHtml = (p, k, an) => `<button data-act="taskPerson" data-k="${k}" data-p="${p.id}" aria-pressed="${an}" style="--pf:${p.farbe}"><i></i>${esc(pName(p))}</button>`;
+const plusHtml = k => `<button class="plus" data-act="personHier" data-k="${k}">+ Person</button>`;
+function personHierFertig(inp) {
+  if (!inp || inp.dataset.fertig) return;
+  inp.dataset.fertig = "1";
+  const name = inp.value.trim(), k = +inp.dataset.pneu;
+  if (name && bi >= 0) {
+    const p = neuePerson(name); D.szenen[bi].aufgaben[k]?.personen.push(p.id); speichern();
+    document.querySelectorAll("#blatt .pchips").forEach(row => {
+      const kk = +row.closest(".task").querySelector("[data-t]").dataset.t;
+      const ziel = row.querySelector(".plus, [data-pneu]");
+      ziel.insertAdjacentHTML("beforebegin", chipHtml(p, kk, kk === k));
+    });
+  }
+  inp.outerHTML = plusHtml(k);
+}
+$("blatt").addEventListener("focusout", e => { if (e.target.dataset?.pneu !== undefined) personHierFertig(e.target); });
 $("blatt").addEventListener("keydown", e => {
-  if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); e.target.blur(); }
+  if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+  e.preventDefault();
+  const t = e.target;
+  if (t.dataset.t !== undefined && bi >= 0) {
+    // Enter in einer Aufgabe: neue Aufgabe darunter
+    const k = +t.dataset.t, vor = D.szenen[bi].aufgaben[k];
+    D.szenen[bi].aufgaben.splice(k + 1, 0, A("", ...(vor?.personen || []))); speichern(); blattSzene(bi); fokusTask(k + 1);
+  } else if (t.dataset.pneu !== undefined) personHierFertig(t);
+  else t.blur();
 });
 
 function verschiebe(i, d) {
   const j = i + d; if (j < 0 || j >= D.szenen.length) return i;
   [D.szenen[i], D.szenen[j]] = [D.szenen[j], D.szenen[i]]; speichern(); return j;
 }
-function ablaufText() { return JSON.stringify({ app: "umbau-taktgeber", titel: D.titel, vorwarnung: D.vorwarnung, farbe: D.farbe, szenen: D.szenen }); }
+function ablaufText() { return JSON.stringify({ app: "umbau-taktgeber", titel: D.titel, vorwarnung: D.vorwarnung, farbe: D.farbe, personen: D.personen, szenen: D.szenen }); }
 function losGehts(k) {
   if (lsGet(LH)) { R = null; starte(k); return; }
   frage("Bevor es losgeht:\nStell in den Geräte-Einstellungen unter „Anzeige & Helligkeit“ die automatische Sperre auf „Nie“. Sonst geht der Bildschirm aus und es blinkt nichts.", "Verstanden, starten",
@@ -755,9 +895,9 @@ document.addEventListener("click", e => {
     case "szBearb": blattSzene(i); break;
     case "ubBearb": blattSzene(i, "umbau"); break;
     case "neu":
-      D.szenen.push({ id: uid(), name: "", dauer: 300, vorwarnung: null, umbauTitel: "", aufgaben: "" });
+      D.szenen.push({ id: uid(), name: "", dauer: 300, vorwarnung: null, umbauTitel: "", aufgaben: [] });
       speichern(); render(); blattSzene(D.szenen.length - 1);
-      setTimeout(() => $("fName")?.focus(), 60); break;
+      $("fName")?.focus(); break;
     case "sortieren": sortier = true; render(); break;
     case "sortFertig": sortier = false; render(); break;
     case "hoch": case "runter": verschiebe(i, act === "hoch" ? -1 : 1); render(); break;
@@ -767,7 +907,7 @@ document.addEventListener("click", e => {
     case "blattzu": blattZu(); break;
     case "schieb": blattSzene(verschiebe(bi, +b.dataset.d)); break;
     case "duplizieren": {
-      const k = Object.assign({}, D.szenen[bi], { id: uid() });
+      const k = Object.assign(kopie(D.szenen[bi]), { id: uid() }); k.aufgaben.forEach(a => { a.id = uid(); });
       D.szenen.splice(bi + 1, 0, k); speichern(); blattSzene(bi + 1);
       toast("Kopie angelegt – du bearbeitest jetzt die Kopie"); break;
     }
@@ -775,6 +915,44 @@ document.addEventListener("click", e => {
       const idx = bi, weg = D.szenen.splice(idx, 1)[0]; speichern(); blattZu();
       toast("„" + szName(weg, idx) + "“ gelöscht", () => { D.szenen.splice(idx, 0, weg); speichern(); render(); });
       break;
+    }
+    case "taskNeu": {
+      const s = D.szenen[bi], vor = s.aufgaben[s.aufgaben.length - 1];
+      s.aufgaben.push(A("", ...(vor?.personen || []))); speichern(); blattSzene(bi); fokusTask(s.aufgaben.length - 1); break;
+    }
+    case "taskWeg": {
+      const s = D.szenen[bi], k = +b.dataset.k, weg = s.aufgaben.splice(k, 1)[0]; speichern(); blattSzene(bi);
+      if (weg.text.trim()) toast("Aufgabe gelöscht", () => { s.aufgaben.splice(k, 0, weg); speichern(); if (blattArt === "szene") blattSzene(bi); });
+      break;
+    }
+    case "taskPerson": {
+      const a = D.szenen[bi].aufgaben[+b.dataset.k], id = b.dataset.p;
+      a.personen = a.personen.includes(id) ? a.personen.filter(x => x !== id) : [...a.personen, id];
+      speichern(); b.setAttribute("aria-pressed", a.personen.includes(id)); break;
+    }
+    case "personHier": {
+      const k = b.dataset.k;
+      b.outerHTML = `<input type="text" data-pneu="${k}" placeholder="Name" enterkeyhint="done" autocomplete="off" aria-label="Name der neuen Person">`;
+      document.querySelector(`[data-pneu="${k}"]`)?.focus(); break;
+    }
+    case "pNeu": {
+      neuePerson(""); speichern(); blattEinstellungen();
+      document.querySelector(`[data-pn="${D.personen.length - 1}"]`)?.focus(); break;
+    }
+    case "pWeg": {
+      const k = +b.dataset.k, p = D.personen.splice(k, 1)[0], hatte = [];
+      D.szenen.forEach(s => s.aufgaben.forEach(a => { if (a.personen.includes(p.id)) { hatte.push(a); a.personen = a.personen.filter(x => x !== p.id); } }));
+      speichern(); blattEinstellungen();
+      toast(pName(p) + " entfernt", () => {
+        D.personen.splice(Math.min(k, D.personen.length), 0, p);
+        hatte.forEach(a => { if (!a.personen.includes(p.id)) a.personen.push(p.id); });
+        speichern(); if (blattArt === "einst") blattEinstellungen(); else render();
+      });
+      break;
+    }
+    case "pFarbe": {
+      const p = D.personen[+b.dataset.k], j = PFARBEN.indexOf(p.farbe);
+      p.farbe = PFARBEN[(j + 1) % PFARBEN.length]; speichern(); blattEinstellungen(); break;
     }
     case "vorw": D.szenen[bi].vorwarnung = b.dataset.v === "" ? null : +b.dataset.v; speichern(); blattSzene(bi); break;
     case "stdvorw": D.vorwarnung = +b.dataset.v; speichern(); blattEinstellungen(); break;
@@ -840,7 +1018,7 @@ document.addEventListener("click", e => {
       toast("Beispiel geladen", () => { D = alt; speichern(); render(); }); break;
     }
     case "leerNeu": {
-      const alt = kopie(D); D.szenen = []; D.titel = "Mein Stück"; speichern(); render();
+      const alt = kopie(D); D.szenen = []; D.personen = []; D.titel = "Mein Stück"; speichern(); render();
       toast("Beispiel entfernt", () => { D = norm(alt); lsSet(LS, JSON.stringify(D)); render(); }); break;
     }
     case "leeren": frage("Wirklich alle Szenen löschen?", "Alle löschen", () => {
