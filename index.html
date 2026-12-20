@@ -3,6 +3,10 @@
   Umbau-Taktgeber
 
   Änderungsliste
+  v1.0 · 20.12.2026 · „Vor Beginn“: Handgriffe zum Einrichten der Bühne, mit
+                      Personen. Nach „Ablauf starten“ erscheint die Liste zuerst,
+                      „Stück beginnt“ startet Szene 1. Dort steht die Uhrzeit.
+                      „ohne Person“ heißt jetzt neutral „für alle“.
   v0.9 · 20.12.2026 · „Ich bin …“: pro Gerät eine Person wählen (Einstellungen,
                       Menü im Ablauf, Abfrage beim ersten Start). Eigene Aufgaben
                       hervorgehoben, fremde abgeschwächt, Alarm nennt die erste
@@ -108,6 +112,7 @@ svg{display:block}
 .ub .pkt{background:var(--bg);border-radius:6px;width:40px;height:26px;display:grid;place-items:center}
 .ub .pkt i{display:block;width:22px;height:22px;border-radius:5px}
 .ub .karte{background:var(--sf);border-radius:var(--r);padding:10px 14px;display:grid;gap:2px;border-left:6px solid var(--blink)}
+.ub.vb .karte{border-left-color:var(--ink)}
 .ub .karte .t{font-weight:700;font-size:16px;line-height:1.25}
 .ub .karte .m{color:var(--mut);font-size:14px}
 .ub.leer .zeile{min-height:44px}
@@ -216,6 +221,9 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 .steuer .klein button{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--sf);font-weight:700;font-size:16px;color:var(--mut)}
 .steuer .gross{min-height:68px;border-radius:16px;background:var(--sf);font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 16px;line-height:1.2}
 .steuer .gelb{background:var(--gelb);color:var(--gelbInk);box-shadow:0 0 0 2px var(--blink) inset}
+.vbpkt{display:block;width:100%;height:100%;border-radius:4px;background:var(--ink)}
+.vbkopf{background:var(--ink);color:var(--bg)!important}
+.vbnext{font-size:20px;font-weight:800;margin-top:4px}
 .ubkopf{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;color:#111;font-weight:800;font-stretch:112%;font-size:16px;padding:6px 12px;border-radius:8px}
 .aufgaben{margin:18px 0 0;padding:0;list-style:none;counter-reset:a;border-top:1px solid var(--line)}
 .aufgaben li{counter-increment:a;display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:10px;padding:14px 2px;border-bottom:1px solid var(--line);font-size:clamp(21px,4.2vw,30px);font-weight:500;line-height:1.25}
@@ -340,7 +348,7 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 
 <script>
 {
-const VERSION = "0.9";
+const VERSION = "1.0";
 const PFARBEN = ["#2563eb", "#db2777", "#059669", "#d97706", "#7c3aed", "#0891b2", "#dc2626", "#65a30d"];
 const LS = "umbau.daten", LR = "umbau.lauf", LH = "umbau.starthinweis";
 const FARBEN = [["#FFE600", "Gelb"], ["#FF8C00", "Orange"], ["#FF2D2D", "Rot"], ["#FF00D4", "Pink"], ["#00E5FF", "Cyan"], ["#39FF14", "Grün"]];
@@ -385,6 +393,7 @@ function beispiel() {
   return {
     titel: "Beispielstück", vorwarnung: 30, farbe: "#FFE600", ton: false, dunkel: false, geaendert: 0,
     personen: [{ id: "p1", name: "Anna", farbe: PFARBEN[0] }, { id: "p2", name: "Tom", farbe: PFARBEN[1] }, { id: "p3", name: "Lisa", farbe: PFARBEN[2] }],
+    vorbeginn: { aufgaben: [A("Sofa und Sessel auf die Anfangsposition", "p1", "p2"), A("Requisitentisch prüfen: Brief, Schlüssel, Telefon", "p3"), A("Vorhang zu, Bühnenlicht aus", "p2")] },
     szenen: [
       { id: uid(), name: "1. Akt – Wohnzimmer", dauer: 12 * 60, vorwarnung: null, umbauTitel: "Wohnzimmer → Garten",
         aufgaben: [A("Sofa nach hinten links", "p1", "p2"), A("Teppich einrollen und raus", "p2"), A("Gartenbank in die Mitte", "p1", "p2"), A("Blumenkübel rechts vorne", "p3")] },
@@ -397,11 +406,10 @@ function beispiel() {
 function norm(d) {
   const g = Object.assign({ titel: "Mein Stück", vorwarnung: 30, farbe: "#FFE600", ton: false, dunkel: false, dezent: false, geaendert: 0, personen: [], szenen: [] }, d || {});
   g.personen = (Array.isArray(g.personen) ? g.personen : []).map((p, i) => Object.assign({ id: uid(), name: "", farbe: PFARBEN[i % PFARBEN.length] }, p));
-  g.szenen = (Array.isArray(g.szenen) ? g.szenen : []).map(s => {
-    const x = Object.assign({ id: uid(), name: "", dauer: 300, vorwarnung: null, umbauTitel: "", aufgaben: [] }, s);
+  const normA = liste => {
     // Ältere Fassungen: Aufgaben als Text, eine pro Zeile
-    if (typeof x.aufgaben === "string") x.aufgaben = x.aufgaben.split("\n").map(t => t.trim()).filter(Boolean).map(t => A(t));
-    x.aufgaben = (Array.isArray(x.aufgaben) ? x.aufgaben : []).map(a => {
+    if (typeof liste === "string") liste = liste.split("\n").map(t => t.trim()).filter(Boolean).map(t => A(t));
+    return (Array.isArray(liste) ? liste : []).map(a => {
       const y = Object.assign({ id: uid(), text: "", personen: [] }, a);
       // „Anna: Sofa raus“ → Anna zuordnen, wenn sie im Team ist
       const m = y.text.match(/^([^:]{1,28}):\s*(.+)$/);
@@ -409,8 +417,14 @@ function norm(d) {
       if (p) { y.text = m[2]; if (!y.personen.includes(p.id)) y.personen.push(p.id); }
       return y;
     });
+  };
+  g.szenen = (Array.isArray(g.szenen) ? g.szenen : []).map(s => {
+    const x = Object.assign({ id: uid(), name: "", dauer: 300, vorwarnung: null, umbauTitel: "", aufgaben: [] }, s);
+    x.aufgaben = normA(x.aufgaben);
     return x;
   });
+  // Handgriffe vor Beginn der Vorstellung (Bühne einrichten)
+  g.vorbeginn = { aufgaben: normA(g.vorbeginn?.aufgaben) };
   return g;
 }
 
@@ -553,6 +567,8 @@ setInterval(tick, 250);
 function zeit() {
   if (!R || R.phase === "ende") return;
   const s = D.szenen[R.idx]; if (!s) return;
+  const vu = $("vbUhr"); if (vu) { const j = new Date(); vu.textContent = j.getHours() + ":" + String(j.getMinutes()).padStart(2, "0"); }
+  if (R.phase === "vorher") return;
   const r = rest(), txt = restText(r), d = +s.dauer || 1;
   const anteil = Math.min(100, Math.max(0, (1 - r / d) * 100)) + "%";
   const u = $("uhr");
@@ -605,7 +621,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { wa
 /* ---------- Ansichten ---------- */
 function render() {
   design();
-  document.body.classList.toggle("imUmbau", view === "lauf" && !!R && R.phase === "umbau");
+  document.body.classList.toggle("imUmbau", view === "lauf" && !!R && (R.phase === "umbau" || R.phase === "vorher"));
   document.body.classList.toggle("imLauf", view === "lauf" && !!R);
   if (view === "lauf" && R) renderLauf(); else { view = "liste"; renderListe(); }
   const a = $("alarm");
@@ -617,6 +633,14 @@ function render() {
   } else if (!a.dataset.test) a.classList.remove("an");
 }
 
+function vbZeile() {
+  const l = vbListe(), a = l.length;
+  if (!a) return `<li class="ub leer vb"><button class="zeile" data-act="vbBearb"><span class="pkt"><i></i></span><span class="karte">+ Vor Beginn: Bühne einrichten</span></button></li>`;
+  const ns = [...new Set(l.flatMap(x => x.personen))].map(person).filter(Boolean).map(pName);
+  const ohne = D.personen.length ? l.filter(x => !x.personen.length).length : 0;
+  return `<li class="ub vb"><button class="zeile" data-act="vbBearb"><span class="pkt"><i class="vbpkt"></i></span>
+    <span class="karte"><span class="t">Vor Beginn</span><span class="m">${a} ${a === 1 ? "Aufgabe" : "Aufgaben"}${ns.length ? " · " + esc(ns.join(", ")) : ""}${ohne ? ` · ${ohne} für alle` : ""}</span></span></button></li>`;
+}
 function renderListe() {
   const laufOffen = R && R.phase !== "ende";
   const n = D.szenen.length, nU = D.szenen.filter(hatUmbau).length;
@@ -626,7 +650,7 @@ function renderListe() {
       ? `<li class="ub"><button class="zeile" data-act="ubBearb" data-i="${i}"><span class="pkt"><i class="streifen"></i></span>
           <span class="karte"><span class="t">${esc(ubName(s, i))}</span>
           <span class="m">${a ? a + (a === 1 ? " Aufgabe" : " Aufgaben") + " · " : ""}${(() => { const ns = [...new Set(aufgabenVon(s).flatMap(x => x.personen))].map(person).filter(Boolean).map(pName); const ohne = D.personen.length ? aufgabenVon(s).filter(x => !x.personen.length).length : 0;
-            return (ns.length ? esc(ns.join(", ")) + " · " : "") + (ohne ? `<span class="warnung">${ohne} ohne Person</span> · ` : ""); })()}blinkt ${sekText(vorw(s))} vorher</span></span></button></li>`
+            return (ns.length ? esc(ns.join(", ")) + " · " : "") + (ohne ? `${ohne} für alle · ` : ""); })()}blinkt ${sekText(vorw(s))} vorher</span></span></button></li>`
       : `<li class="ub leer"><button class="zeile" data-act="ubBearb" data-i="${i}"><span class="pkt"><i></i></span>
           <span class="karte">${i === n - 1 ? "+ Umbau nach Schluss (z. B. Abbau)" : "kein Umbau · + eintragen"}</span></button></li>`;
     const rechts = sortier
@@ -643,14 +667,14 @@ function renderListe() {
       ${n && !sortier ? `<div class="kennz"><span><b>${n}</b> ${n === 1 ? "Szene" : "Szenen"}</span><span><b>${nU}</b> ${nU === 1 ? "Umbau" : "Umbauten"}</span><span>zusammen ca. <b class="zahl">${Math.round(gesamt() / 60)}</b> Min</span></div>` : ""}
       ${sortier ? `<p class="mut" style="margin:0 0 12px;font-size:15px">Mit den Pfeilen verschieben. Der Umbau nach einer Szene wandert mit.</p>` : ""}
       ${!D.geaendert && n && !sortier ? `<div class="hinweis"><p>Das ist ein <b>Beispiel</b> zum Ausprobieren. Tippe auf eine Szene oder einen Umbau, um ihn zu ändern.</p><button data-act="leerNeu">Leeren und eigenes Stück anlegen</button></div>` : ""}
-      ${n ? `<ol class="plan ${sortier ? "sortiert" : ""}">${plan}</ol>
+      ${n ? `<ol class="plan ${sortier ? "sortiert" : ""}">${sortier ? "" : vbZeile()}${plan}</ol>
         ${sortier ? "" : `<button class="neu" data-act="neu"><span class="pkt">+</span>Szene hinzufügen</button>`}`
           : `<div class="leerstaat"><h2>Noch keine Szenen</h2><p>Lege die Szenen deines Stücks in der richtigen Reihenfolge an. Nach jeder Szene trägst du ein, was umgebaut wird.</p>
              <div class="knoepfe"><button class="haupt" data-act="neu">+ Erste Szene anlegen</button><button class="neben" data-act="beispiel">Beispiel ansehen</button></div></div>`}
     </main>
     ${n ? `<div class="fuss"><div class="reihe">
       ${sortier ? `<button class="haupt" data-act="sortFertig">Fertig</button>`
-        : laufOffen ? `<button class="neben" data-act="neustart">Neu starten</button><button class="haupt" data-act="fortsetzen">${ICON.play}<span>Fortsetzen<small>bei Szene ${R.idx + 1}</small></span></button>`
+        : laufOffen ? `<button class="neben" data-act="neustart">Neu starten</button><button class="haupt" data-act="fortsetzen">${ICON.play}<span>Fortsetzen<small>${R.phase === "vorher" ? "vor Beginn" : "bei Szene " + (R.idx + 1)}</small></span></button>`
         : `<button class="haupt" data-act="start">${ICON.play}Ablauf starten</button>`}
     </div></div>` : ""}`;
 }
@@ -658,8 +682,8 @@ function renderListe() {
 function gesamtBalken() {
   const t = gesamt() || 1;
   return `<div class="gesamt" aria-hidden="true">${D.szenen.map((s, i) => {
-    const cls = R.phase === "ende" || i < R.idx ? "fertig" : i === R.idx ? "jetzt" : "";
-    return `<span class="${cls}" style="flex:${Math.max(+s.dauer || 0, t / 60)}">${i === R.idx && R.phase !== "ende" ? '<b id="gJetzt"></b>' : ""}</span>`;
+    const cls = R.phase === "ende" || i < R.idx ? "fertig" : i === R.idx && R.phase !== "vorher" ? "jetzt" : "";
+    return `<span class="${cls}" style="flex:${Math.max(+s.dauer || 0, t / 60)}">${cls === "jetzt" ? '<b id="gJetzt"></b>' : ""}</span>`;
   }).join("")}</div>`;
 }
 
@@ -668,13 +692,27 @@ let letzteAnsicht = "", sperrBis = 0;
 function renderLauf() {
   if (R.phase !== "ende" && !D.szenen[R.idx]) { R = { phase: "ende", idx: D.szenen.length, beginn: R.beginn, schluss: Date.now() }; laufSpeichern(); }
   const s = D.szenen[R.idx], nx = D.szenen[R.idx + 1], n = D.szenen.length;
-  const kopf = `<div class="laufkopf"><span class="marke">${R.phase === "ende" ? esc(D.titel) : R.phase === "szene" ? `Szene ${R.idx + 1} von ${n}` : `Umbau nach Szene ${R.idx + 1}`}</span>
+  const kopf = `<div class="laufkopf"><span class="marke">${R.phase === "ende" ? esc(D.titel) : R.phase === "szene" ? `Szene ${R.idx + 1} von ${n}` : R.phase === "vorher" ? esc(D.titel) : `Umbau nach Szene ${R.idx + 1}`}</span>
       ${R.phase === "ende" ? "" : `<button class="tk" data-act="laufmenu">${ICON.menu}Menü</button>`}</div>${gesamtBalken()}`;
   let inhalt;
   if (R.phase === "ende") {
     inhalt = `<div class="ende"><div class="marke" style="justify-content:center">Ablauf beendet · Dauer des Abends</div>
       <div class="uhr zahl">${mmss(((R.schluss || Date.now()) - R.beginn) / 1000)}</div>
       <button class="haupt" data-act="zurliste" style="min-width:260px">Zur Übersicht</button></div>`;
+  } else if (R.phase === "vorher") {
+    const liste = vbListe();
+    inhalt = `<div class="links">
+        <span class="ubkopf vbkopf">VOR BEGINN</span>
+        <div class="szname" style="margin-top:10px">Bühne einrichten</div>
+        <div class="uhrlabel">Danach beginnt</div>
+        <div class="vbnext">${esc(szName(s, 0))} <span class="mut zahl">· ${dauerText(s.dauer)}</span></div>
+        <div class="uhrlabel">Uhrzeit</div>
+        <div class="uhr mittel zahl" id="vbUhr"></div>
+      </div>
+      <div class="rechts">
+        ${liste.length ? ichZeile(liste) + `<ol class="aufgaben${ichP() ? " mit-ich" : ""}">${liste.map(a => `<li${zuordStil(a)}><span>${aufgabeVoll(a)}</span></li>`).join("")}</ol>` : '<p class="keine">Keine Aufgaben eingetragen.</p>'}
+        <div class="weiter"><button class="haupt" data-act="stueckBeginnt"><span>Stück beginnt<small>Szene 1 startet · Zeit läuft</small></span></button></div>
+      </div>`;
   } else if (R.phase === "szene") {
     const liste = aufgabenVon(s), d = +s.dauer || 1, w = Math.min(100, vorw(s) / d * 100);
     const vorschau = hatUmbau(s)
@@ -740,6 +778,10 @@ const kopfBlatt = (titel, knopf = "Fertig", act = "blattzu") =>
 const inhaltBlatt = html => `<div class="inhalt" style="padding-bottom:calc(40px + env(safe-area-inset-bottom))">${html}</div>`;
 
 let bi = -1;
+const VB = -2; // bi für „Vor Beginn“
+const bs = () => bi === VB ? D.vorbeginn : D.szenen[bi];
+const neuZeichnen = () => bi === VB ? blattVorBeginn() : blattSzene(bi);
+const vbListe = () => aufgabenVon(D.vorbeginn);
 function tasksHtml(s) {
   if (!s.aufgaben.length) return "";
   return `<ol class="tasks">${s.aufgaben.map((a, k) => `<li class="task">
@@ -759,6 +801,17 @@ function vorwHinweis() {
   const s = D.szenen[bi], e = $("vorwWarn"); if (!s || !e) return;
   const zuLang = hatUmbau(s) && vorw(s) >= (+s.dauer || 0);
   e.hidden = !zuLang;
+}
+function blattVorBeginn() {
+  bi = VB;
+  const s = D.vorbeginn;
+  blattAuf(`${kopfBlatt("Vor Beginn")}${inhaltBlatt(`
+    <section class="abschnitt"><div class="abtitel"><i class="vbpkt"></i>Bühne einrichten, bevor das Stück beginnt</div><div class="gruppe">
+      <div class="feld"><span class="lab">Was ist vorher zu tun – und wer?</span>
+        ${tasksHtml(s)}
+        <button class="tasknew" data-act="taskNeu">+ Aufgabe</button>
+        <small>Zum Beispiel Möbel auf die Anfangsposition, Requisiten prüfen, Vorhang zu. Beim „Ablauf starten“ erscheint diese Liste zuerst; mit „Stück beginnt“ läuft dann die erste Szene. Mehrere Geräte? Auf jedem „Stück beginnt“ tippen, wenn das Licht angeht.</small></div>
+    </div></section>`)}`, "vorbeginn");
 }
 function blattSzene(i, fokus) {
   bi = i;
@@ -839,7 +892,8 @@ function blattEinstellungen() {
     <section class="abschnitt"><h2>So funktioniert’s</h2><div class="gruppe text"><ol>
       <li>Szenen in der richtigen Reihenfolge anlegen, jeweils mit ungefährer Dauer.</li>
       <li>Nach jeder Szene eintragen, was umgebaut wird – und wer es macht.</li>
-      <li>„Ablauf starten“ tippen, wenn die erste Szene beginnt.</li>
+      <li>Optional „Vor Beginn“: Handgriffe zum Einrichten der Bühne. Sie stehen nach „Ablauf starten“ zuerst da; „Stück beginnt“ startet Szene 1. Ohne diese Liste läuft Szene 1 sofort.</li>
+      <li>„Ablauf starten“ tippen, wenn die erste Szene beginnt – oder vorher, wenn es eine „Vor Beginn“-Liste gibt.</li>
       <li>Kurz vor Szenenende blinkt der ganze Bildschirm. Antippen – dann steht da in Ruhe, was zu tun ist.</li>
       <li>Nach dem Umbau „Umbau fertig“ tippen. Die Zeit der nächsten Szene läuft.</li>
     </ol>
@@ -865,8 +919,9 @@ function blattUebertragen() {
 }
 
 function blattLaufMenu() {
-  const s = D.szenen[R.idx], laeuft = R.phase !== "ende" && s;
+  const s = D.szenen[R.idx], laeuft = R.phase !== "ende" && R.phase !== "vorher" && s;
   blattAuf(`${kopfBlatt("Menü", "Zurück")}${inhaltBlatt(`
+    ${R.phase === "vorher" ? `<section class="abschnitt"><div class="aktionen"><button data-act="vbBearb" class="breit">„Vor Beginn“ bearbeiten</button></div></section>` : ""}
     ${laeuft ? `<section class="abschnitt"><div class="aktionen">
       ${R.phase === "szene" ? `<button data-act="pause" class="breit">${R.pause != null ? ICON.play + "Zeit weiterlaufen lassen" : ICON.pause + "Zeit anhalten"}</button>` : ""}
       <button data-act="neuBeginnen" class="breit">${ICON.neu}Szene ${R.idx + 1} von vorn zählen (volle Dauer)</button>
@@ -877,7 +932,7 @@ function blattLaufMenu() {
     </div></section>
     ${D.personen.length ? `<section class="abschnitt"><h2>Ich bin …</h2>${ichAuswahl("m")}</section>` : ""}
     <section class="abschnitt"><h2>Zu Szene springen</h2><div class="liste">
-      ${D.szenen.map((x, i) => `<button data-act="springe" data-i="${i}"><span><b>${i + 1}</b>&nbsp; ${esc(szName(x, i))}${i === R.idx && R.phase !== "ende" ? ' <span class="mut">(jetzt)</span>' : ""}</span><span class="wert zahl">${dauerText(x.dauer)}</span></button>`).join("")}
+      ${D.szenen.map((x, i) => `<button data-act="springe" data-i="${i}"><span><b>${i + 1}</b>&nbsp; ${esc(szName(x, i))}${i === R.idx && R.phase !== "ende" && R.phase !== "vorher" ? ' <span class="mut">(jetzt)</span>' : ""}</span><span class="wert zahl">${dauerText(x.dauer)}</span></button>`).join("")}
     </div><p class="mut" style="font-size:14px;margin:8px 2px">Die gewählte Szene beginnt sofort mit ihrer vollen Dauer.</p></section>
     <section class="abschnitt"><div class="liste"><button data-act="beenden" class="rot">Ablauf beenden</button></div></section>`)}`, "laufmenu");
 }
@@ -898,8 +953,8 @@ $("blatt").addEventListener("input", e => {
     }
     else s[f] = t.value;
     speichern(); vorwHinweis();
-  } else if (t.dataset.t !== undefined && bi >= 0) {
-    const a = D.szenen[bi]?.aufgaben[+t.dataset.t]; if (!a) return;
+  } else if (t.dataset.t !== undefined && bs()) {
+    const a = bs()?.aufgaben[+t.dataset.t]; if (!a) return;
     if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, " ");
     a.text = t.value; hoehe(t); speichern();
   } else if (t.dataset.pn !== undefined) {
@@ -909,15 +964,15 @@ $("blatt").addEventListener("input", e => {
 });
 // Mehrzeilig eingefügter Text in einer Aufgabe wird zu mehreren Aufgaben
 $("blatt").addEventListener("paste", e => {
-  const t = e.target; if (t.dataset?.t === undefined || bi < 0) return;
+  const t = e.target; if (t.dataset?.t === undefined || !bs()) return;
   const txt = (e.clipboardData || window.clipboardData)?.getData("text") || "";
   const zeilen = txt.split(/\r?\n/).map(z => z.trim()).filter(Boolean);
   if (zeilen.length < 2) return;
   e.preventDefault();
-  const s = D.szenen[bi], k = +t.dataset.t, a = s.aufgaben[k];
+  const s = bs(), k = +t.dataset.t, a = s.aufgaben[k];
   a.text = (a.text + zeilen[0]).trim();
   s.aufgaben.splice(k + 1, 0, ...zeilen.slice(1).map(z => A(z)));
-  speichern(); blattSzene(bi); fokusTask(k + zeilen.length - 1);
+  speichern(); neuZeichnen(); fokusTask(k + zeilen.length - 1);
 });
 // Neue Person direkt an Ort und Stelle einfügen, ohne das Blatt neu aufzubauen
 // (sonst ginge ein gleichzeitiger Tipp auf einen anderen Knopf verloren)
@@ -927,8 +982,8 @@ function personHierFertig(inp) {
   if (!inp || inp.dataset.fertig) return;
   inp.dataset.fertig = "1";
   const name = inp.value.trim(), k = +inp.dataset.pneu;
-  if (name && bi >= 0) {
-    const p = neuePerson(name); D.szenen[bi].aufgaben[k]?.personen.push(p.id); speichern();
+  if (name && bs()) {
+    const p = neuePerson(name); bs().aufgaben[k]?.personen.push(p.id); speichern();
     document.querySelectorAll("#blatt .pchips").forEach(row => {
       const kk = +row.closest(".task").querySelector("[data-t]").dataset.t;
       const ziel = row.querySelector(".plus, [data-pneu]");
@@ -942,10 +997,10 @@ $("blatt").addEventListener("keydown", e => {
   if (e.key !== "Enter" || !(e.target.tagName === "INPUT" || e.target.dataset.t !== undefined)) return;
   e.preventDefault();
   const t = e.target;
-  if (t.dataset.t !== undefined && bi >= 0) {
+  if (t.dataset.t !== undefined && bs()) {
     // Enter in einer Aufgabe: neue Aufgabe darunter
-    const k = +t.dataset.t, vor = D.szenen[bi].aufgaben[k];
-    D.szenen[bi].aufgaben.splice(k + 1, 0, A("", ...(vor?.personen || []))); speichern(); blattSzene(bi); fokusTask(k + 1);
+    const k = +t.dataset.t, vor = bs().aufgaben[k];
+    bs().aufgaben.splice(k + 1, 0, A("", ...(vor?.personen || []))); speichern(); neuZeichnen(); fokusTask(k + 1);
   } else if (t.dataset.pneu !== undefined) personHierFertig(t);
   else t.blur();
 });
@@ -954,7 +1009,7 @@ function verschiebe(i, d) {
   const j = i + d; if (j < 0 || j >= D.szenen.length) return i;
   [D.szenen[i], D.szenen[j]] = [D.szenen[j], D.szenen[i]]; speichern(); return j;
 }
-function ablaufText() { return JSON.stringify({ app: "umbau-taktgeber", titel: D.titel, vorwarnung: D.vorwarnung, farbe: D.farbe, personen: D.personen, szenen: D.szenen }); }
+function ablaufText() { return JSON.stringify({ app: "umbau-taktgeber", titel: D.titel, vorwarnung: D.vorwarnung, farbe: D.farbe, personen: D.personen, vorbeginn: D.vorbeginn, szenen: D.szenen }); }
 let startK = 0;
 function losGehts(k) {
   if (D.personen.length && !ichP() && !lsGet("umbau.ichgefragt")) {
@@ -964,9 +1019,10 @@ function losGehts(k) {
       ${ichAuswahl("start")}</div></div></section>`)}`, "ichstart");
     return;
   }
-  if (lsGet(LH)) { R = null; starte(k); return; }
-  frage("Bevor es losgeht:\nStell in den Geräte-Einstellungen unter „Anzeige & Helligkeit“ die automatische Sperre auf „Nie“. Sonst geht der Bildschirm aus und es blinkt nichts.", "Verstanden, starten",
-    () => { lsSet(LH, "1"); R = null; starte(k); });
+  const los = () => { R = null; if (k === 0 && vbListe().length) { R = { phase: "vorher", idx: 0, beginn: null }; laufSpeichern(); view = "lauf"; render(); wach(); } else starte(k); };
+  if (lsGet(LH)) { los(); return; }
+  frage("Bevor es losgeht:\nStell in den Geräte-Einstellungen unter „Anzeige & Helligkeit“ die automatische Sperre auf „Nie“. Sonst geht der Bildschirm aus und es blinkt nichts.\nGerät geladen? Der Bildschirm bleibt bis zum Schluss an.", "Verstanden, starten",
+    () => { lsSet(LH, "1"); los(); });
 }
 
 document.addEventListener("click", e => {
@@ -978,6 +1034,8 @@ document.addEventListener("click", e => {
   switch (act) {
     case "szBearb": blattSzene(i); break;
     case "ubBearb": blattSzene(i, "umbau"); break;
+    case "vbBearb": blattVorBeginn(); if (!D.vorbeginn.aufgaben.length) { D.vorbeginn.aufgaben.push(A("")); speichern(); blattVorBeginn(); fokusTask(0); } break;
+    case "stueckBeginnt": mitRueckgaengig("Szene 1 läuft", () => { R = null; starte(0); }); break;
     case "neu":
       D.szenen.push({ id: uid(), name: "", dauer: 300, vorwarnung: null, umbauTitel: "", aufgaben: [] });
       speichern(); render(); blattSzene(D.szenen.length - 1);
@@ -1001,16 +1059,16 @@ document.addEventListener("click", e => {
       break;
     }
     case "taskNeu": {
-      const s = D.szenen[bi], vor = s.aufgaben[s.aufgaben.length - 1];
-      s.aufgaben.push(A("", ...(vor?.personen || []))); speichern(); blattSzene(bi); fokusTask(s.aufgaben.length - 1); break;
+      const s = bs(), vor = s.aufgaben[s.aufgaben.length - 1];
+      s.aufgaben.push(A("", ...(vor?.personen || []))); speichern(); neuZeichnen(); fokusTask(s.aufgaben.length - 1); break;
     }
     case "taskWeg": {
-      const s = D.szenen[bi], k = +b.dataset.k, weg = s.aufgaben.splice(k, 1)[0]; speichern(); blattSzene(bi);
-      if (weg.text.trim()) toast("Aufgabe gelöscht", () => { s.aufgaben.splice(k, 0, weg); speichern(); if (blattArt === "szene") blattSzene(bi); });
+      const s = bs(), k = +b.dataset.k, weg = s.aufgaben.splice(k, 1)[0]; speichern(); neuZeichnen();
+      if (weg.text.trim()) toast("Aufgabe gelöscht", () => { s.aufgaben.splice(k, 0, weg); speichern(); if (blattArt === "szene" || blattArt === "vorbeginn") neuZeichnen(); });
       break;
     }
     case "taskPerson": {
-      const a = D.szenen[bi].aufgaben[+b.dataset.k], id = b.dataset.p;
+      const a = bs().aufgaben[+b.dataset.k], id = b.dataset.p;
       a.personen = a.personen.includes(id) ? a.personen.filter(x => x !== id) : [...a.personen, id];
       speichern(); b.setAttribute("aria-pressed", a.personen.includes(id)); break;
     }
@@ -1108,12 +1166,12 @@ document.addEventListener("click", e => {
       toast("Beispiel geladen", () => { D = alt; speichern(); render(); }); break;
     }
     case "leerNeu": {
-      const alt = kopie(D); D.szenen = []; D.personen = []; D.titel = "Mein Stück"; speichern(); render();
+      const alt = kopie(D); D.szenen = []; D.personen = []; D.vorbeginn = { aufgaben: [] }; D.titel = "Mein Stück"; speichern(); render();
       toast("Beispiel entfernt", () => { D = norm(alt); lsSet(LS, JSON.stringify(D)); render(); }); break;
     }
     case "leeren": frage("Wirklich alle Szenen löschen?", "Alle löschen", () => {
-      const alt = kopie(D.szenen); D.szenen = []; R = null; laufSpeichern(); speichern(); blattZu();
-      toast("Alle Szenen gelöscht", () => { D.szenen = alt; speichern(); render(); });
+      const alt = kopie(D.szenen), altVB = kopie(D.vorbeginn); D.szenen = []; D.vorbeginn = { aufgaben: [] }; R = null; laufSpeichern(); speichern(); blattZu();
+      toast("Alle Szenen gelöscht", () => { D.szenen = alt; D.vorbeginn = altVB; speichern(); render(); });
     }, true); break;
   }
 });
