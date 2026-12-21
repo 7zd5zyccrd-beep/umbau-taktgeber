@@ -3,6 +3,25 @@
   Umbau-Taktgeber
 
   Änderungsliste
+  v1.2 · 20.12.2026 · „Bereit machen bei …“ als zweiter, optionaler Auslöser;
+                      Auslöser auch für den Stückbeginn („Vor Beginn“). Neue
+                      Szenen ließen sich in 1.1 nicht öffnen – behoben. Querformat
+                      am iPhone, kleine iPhones, dezentes Blinken mit Abstand zum
+                      Rand, Ansicht springt beim Wechsel nach oben. Umbau-Ansicht
+                      am Telefon: „Los ist schon gefallen“ steht neben der Uhr,
+                      unten bleibt nur „Umbau fertig“ – mehr Aufgaben sichtbar.
+                      Meldung mit „Rückgängig“ und „weiter unten“ verdecken nichts
+                      und lassen alle Knöpfe frei. Alarm im Querformat zweispaltig,
+                      der Los-Text bleibt das Größte (auch auf dem iPad quer).
+                      Gedankenstrich nie am Zeilenanfang, Endbildschirm mittig.
+                      −1/+1 Min bleiben immer bedienbar (ohne Rückgängig-Meldung,
+                      −1 ist das Gegenstück); Meldungen zeigen überall ihren Text,
+                      dunkle Ansicht ohne helle Meldungsfläche.
+  v1.1 · 20.12.2026 · Auslöser „Los bei …“ (Stichwort, Licht, Musik, Vorhang,
+                      Abgang, Ereignis) pro Umbau: in Übersicht, Vorschau, Alarm
+                      und Umbau-Ansicht. „App neu laden“ in den Einstellungen.
+                      Knöpfe: Dialogknöpfe zentriert mit Innenabstand, Text in
+                      allen Knöpfen geprüft (320–1194 px).
   v1.0 · 20.12.2026 · „Vor Beginn“: Handgriffe zum Einrichten der Bühne, mit
                       Personen. Nach „Ablauf starten“ erscheint die Liste zuerst,
                       „Stück beginnt“ startet Szene 1. Dort steht die Uhrzeit.
@@ -70,12 +89,14 @@
 /* Dunkel: gedämpft, damit auf der Hinterbühne nichts leuchtet */
 :root.dunkel .tk.voll{background:var(--sf2);color:var(--ink)}
 :root.dunkel .schalter[aria-checked=true] i{background:#2c6b3c}
+:root.dunkel #frage .box{background:var(--sf)}
 :root.dunkel{--bg:#000;--ink:#cfcfcf;--mut:#7d7d7d;--line:#222;--sf:#111;--sf2:#1c1c1c;--rot:#e0525a;--ok:#c9c9c4;--okInk:#000;--gelb:#1d1d1d;--gelbInk:var(--blink);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Archivo,system-ui,-apple-system,"Helvetica Neue",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:center;-webkit-appearance:none;appearance:none}
+.liste button,.zeile,.neu{text-align:left}
 button:disabled{opacity:.3;cursor:default}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 svg{display:block}
@@ -85,10 +106,15 @@ svg{display:block}
 
 /* Kopfleiste */
 .kopf{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) max(var(--padR),calc((100% - 728px)/2)) 8px max(var(--pad),calc((100% - 728px)/2));border-bottom:1px solid var(--line)}
-.kopf h1{flex:1;margin:0;font-size:22px;font-weight:800;font-stretch:110%;line-height:1.1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.kopf h1{flex:1;margin:0;font-size:22px;font-weight:800;font-stretch:110%;line-height:1.1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:normal}
+@media(max-width:400px){.breitnur{display:none}}
+.kopf.mitte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content) minmax(max-content,1fr)}
+.kopf.mitte>button{justify-self:end}
 .kopf.mitte h1{text-align:center;font-size:17px}
-.kopf.mitte>.platz{flex:0 0 88px}
+.kopf.mitte>.platz{min-width:0}
+@media(max-width:360px){.kopf.mitte>button{min-width:56px;padding:0 10px}.kopf.mitte h1{font-size:16px}}
 .kopf.mitte>button{flex:0 0 auto;min-width:88px}
+@media(max-width:360px){.kopf.mitte>button{min-width:0;padding:0 12px}}
 .tk{min-height:46px;min-width:46px;padding:0 14px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:16px;background:var(--sf)}
 .tk.voll{background:var(--ink);color:var(--bg)}
 .tk svg{width:22px;height:22px}
@@ -144,7 +170,7 @@ svg{display:block}
 .abschnitt>h2,.abtitel{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--mut);margin:0 0 8px;padding:0 2px}
 .abtitel i{width:18px;height:18px;border-radius:4px}
 .gruppe{background:var(--sf);border-radius:var(--r);padding:4px 14px}
-.gruppe.ub{border-left:6px solid var(--blink)}
+.gruppe.ub{border-left:6px solid var(--blink);padding-left:8px}
 .feld{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
 .feld:last-child{border-bottom:0}
 .feld>label,.feld>.lab{font-weight:700;font-size:15px}
@@ -164,6 +190,8 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 .aktionen button{min-height:52px;border-radius:12px;background:var(--sf);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;text-align:center}
 .aktionen button svg{width:20px;height:20px;flex:none}
 .aktionen .breit{grid-column:1/-1}
+.aktionen button small{display:block;font-size:13px;font-weight:600;opacity:.7}
+.aktionen button{line-height:1.2;padding:6px 12px}
 .aktionen .rot{color:var(--rot)}
 .aktionen .stark{background:var(--ok);color:var(--okInk)}
 .aktionen .hell{background:var(--bg)}
@@ -171,7 +199,7 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 .liste>*{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600}
 .liste>*:last-child{border-bottom:0}
 .liste .rot{color:var(--rot)}
-.liste .wert{color:var(--mut);font-weight:500;display:flex;align-items:center;gap:6px}
+.liste .wert{white-space:nowrap;flex:none;color:var(--mut);font-weight:500;display:flex;align-items:center;gap:6px}
 .liste .wert svg{width:18px;height:18px}
 .liste .unter{display:block;font-weight:400;font-size:14px;color:var(--mut);margin-top:2px}
 .schalter i{flex:none;width:52px;height:32px;border-radius:16px;background:var(--sf2);position:relative;transition:background .15s;box-shadow:0 0 0 1px var(--line) inset}
@@ -213,8 +241,9 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 .vorschau{margin-top:22px;background:var(--sf);border-radius:var(--r);padding:14px 16px;border-left:6px solid var(--blink)}
 .vorschau.ohne{border-left-color:var(--line)}
 .vorschau .k{font-size:14px;font-weight:700;color:var(--mut)}
+.vorschau .t .k{display:block;margin-bottom:2px}
 .vorschau .t{font-weight:800;font-size:19px;margin-top:2px;line-height:1.25}
-.vorschau ol{margin:8px 0 0;padding-left:22px;font-size:clamp(16px,1.9vw,21px);opacity:.8}
+.vorschau ol{margin:8px 0 0;padding-left:22px;font-size:clamp(16px,2.2vw,22px)}
 .vorschau li{margin:3px 0}
 .steuer{margin-top:auto;padding-top:14px;display:grid;gap:10px}
 .steuer .klein{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -223,10 +252,12 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 .steuer .gelb{background:var(--gelb);color:var(--gelbInk);box-shadow:0 0 0 2px var(--blink) inset}
 .vbpkt{display:block;width:100%;height:100%;border-radius:4px;background:var(--ink)}
 .vbkopf{background:var(--ink);color:var(--bg)!important}
-.vbnext{font-size:20px;font-weight:800;margin-top:4px}
+.vbnext{font-size:20px;font-weight:800;margin-top:4px;line-height:1.2}
 .ubkopf{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;color:#111;font-weight:800;font-stretch:112%;font-size:16px;padding:6px 12px;border-radius:8px}
 .aufgaben{margin:18px 0 0;padding:0;list-style:none;counter-reset:a;border-top:1px solid var(--line)}
 .aufgaben li{counter-increment:a;display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:10px;padding:14px 2px;border-bottom:1px solid var(--line);font-size:clamp(21px,4.2vw,30px);font-weight:500;line-height:1.25}
+.aufgaben li,.vorschau li,.los .lt,.szname,#alarm div{overflow-wrap:break-word}
+.aufgaben li>span{min-width:0}
 .aufgaben li::before{content:counter(a);font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
 .aufgaben b,.vorschau b{font-weight:800}
 /* Personen */
@@ -234,10 +265,11 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 .pp i{display:none}
 @media(max-width:600px){.kopf h1{font-size:19px}}
 .pp.alle{background:none;color:var(--mut);box-shadow:0 0 0 1.5px var(--line) inset}
-.dunkel .pp{opacity:.85}
+.dunkel .pp{opacity:.92}
 .pers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.aufgaben .pers,.vorschau .pers{display:inline-flex;margin:0 0 0 8px;vertical-align:.12em}
-.vorschau .pers{margin-left:6px;vertical-align:.05em}
+.aufgaben li>span,.vorschau .zf{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:4px}
+.vorschau .zf{display:inline-flex;column-gap:6px;vertical-align:top}
+.aufgaben .pers,.vorschau .pers{display:inline-flex;margin:0}
 .vorschau .pp{font-size:14px}
 .ichwahl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .ichchip{min-height:40px;padding:0 16px;border-radius:22px;font-weight:700;font-size:16px;background:var(--sf);color:var(--ink);box-shadow:0 0 0 1.5px var(--line) inset}
@@ -247,9 +279,24 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 .ichzeile .pp{font-size:15px}
 .aufgaben.mit-ich li{padding-left:14px}
 .aufgaben li.meins{font-weight:800;box-shadow:inset 6px 0 0 var(--pf);background:color-mix(in srgb,var(--pf) 9%,transparent)}
-.aufgaben li.fremd,.vorschau li.fremd{opacity:.55}
-.dunkel .aufgaben li.fremd,.dunkel .vorschau li.fremd{opacity:.65}
+.aufgaben li.fremd .txt,.vorschau li.fremd .txt,.aufgaben li.fremd::before{opacity:.5}
+.dunkel .aufgaben li.fremd .txt,.dunkel .vorschau li.fremd .txt{opacity:.6}
 .vorschau li.meins{font-weight:800}
+#alarm .a4 small{display:block;font-size:.7em;font-weight:700;opacity:.85}
+#alarm .a6{font-size:clamp(24px,6.2vw,48px);font-weight:800;margin-top:12px;max-width:24ch;line-height:1.15;border:3px solid currentColor;border-radius:16px;padding:10px 18px}
+#alarm .a6 span{display:block;font-size:max(.5em,13px);font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:2px}
+.los{margin-top:12px;border-radius:12px;padding:10px 14px;background:var(--sf);box-shadow:inset 4px 0 0 var(--blink);display:grid;gap:2px}
+.los .lk{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.los .lb{font-size:15px;font-weight:600;color:var(--mut);margin-bottom:6px;display:grid;gap:1px}
+.los .lb .lk{font-size:13px}
+.unterlab{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+textarea.auto{min-height:0;resize:none;overflow:hidden;line-height:1.3}
+#alarm .a7{font-size:clamp(15px,3.6vw,22px);font-weight:700;margin-top:10px;opacity:.9;max-width:30ch}
+.los .lt{font-weight:800;font-size:clamp(19px,4.4vw,26px);line-height:1.2;overflow-wrap:anywhere}
+.los.klein{margin-top:8px;padding:8px 12px;background:var(--bg)}
+.los.klein .lt{font-size:17px}
+.ub .karte .losm{color:var(--ink);font-weight:600}
+.chips.klein button{min-height:40px;padding:0 12px;font-size:15px}
 #alarm .a5{font-size:clamp(20px,5vw,34px);font-weight:800;margin-top:12px;max-width:24ch;line-height:1.15}
 #alarm .a5 .mehr{white-space:nowrap;opacity:.8}
 .tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -265,6 +312,7 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 .pchips button i{width:10px;height:10px;border-radius:50%;background:var(--pf)}
 .pchips button[aria-pressed=true]{background:var(--pf);border-color:var(--pf);color:#fff}
 .pchips button[aria-pressed=true] i{background:#fff}
+@media(max-width:400px){.pchips button,.pchips input{padding:0 9px;font-size:14px;gap:5px}}
 .pchips .plus{color:var(--mut);background:none;border-style:dashed}
 .pchips .plus.rund{width:40px;padding:0;justify-content:center;font-size:22px;font-weight:500}
 .pchips input{width:150px;font-size:16px;background:var(--bg)}
@@ -276,16 +324,19 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 .team input{flex:1}
 .team .weg{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--mut);flex:none}
 .team .weg svg{width:20px;height:20px}
-.team .anz{font-size:13px;color:var(--mut);white-space:nowrap}
+.team .anz{font-size:13px;color:var(--mut);white-space:nowrap;min-width:4.6em;text-align:right}
 .keine{color:var(--mut);margin-top:18px}
+body.sperre #app .weiter button,body.sperre #app .steuer button{opacity:.85;transition:opacity .15s}
 .weiter,.steuer{position:sticky;bottom:0;z-index:3;background:var(--bg);margin-bottom:calc(-14px - env(safe-area-inset-bottom));padding-bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 -14px 14px -6px var(--bg)}
 .weiter{margin-top:auto;padding-top:14px;display:grid;gap:10px}
-.weiter .zusatz small{display:block;font-size:13px;font-weight:600;opacity:.8}
-.weiter .zusatz{margin-bottom:8px;flex-direction:column;line-height:1.2;padding:6px 10px;min-height:52px;border-radius:12px;background:var(--sf);font-weight:700;font-size:16px;color:var(--mut);display:flex;align-items:center;justify-content:center}
+.zusatz small{display:block;font-size:13px;font-weight:600;opacity:.8}
+.zusatz{margin-top:10px;width:100%;flex-direction:column;line-height:1.2;padding:6px 10px;min-height:52px;border-radius:12px;background:var(--sf);font-weight:700;font-size:16px;color:var(--mut);display:flex;align-items:center;justify-content:center}
 .weiter .haupt{width:100%;min-height:82px;font-size:clamp(21px,4.6vw,28px)}
-.ende{flex:1;display:grid;place-content:center;text-align:center;gap:6px;padding:24px}
+.ende{flex:1;display:grid;place-content:center;text-align:center;gap:6px;padding:24px;grid-column:1/-1}
+.endfuss{display:grid;width:min(320px,100%);justify-self:center}
+.ende{grid-template-columns:minmax(0,1fr);justify-items:center;width:100%}
 .ende .uhr{font-size:clamp(64px,18vw,150px);margin:6px 0 20px}
-@media(min-width:880px) and (orientation:landscape){
+@media(min-width:880px) and (orientation:landscape),(orientation:landscape) and (max-height:520px) and (min-width:540px){
   .buehne{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:44px}
   .buehne>.links{grid-column:1;display:flex;flex-direction:column}
   .buehne>.rechts{grid-column:2}
@@ -297,30 +348,55 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 /* Alarm */
 #alarm{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;animation:blink .8s steps(1,end) infinite;cursor:pointer}
 #alarm.an{display:flex}
-#alarm .a1{font-size:clamp(64px,20vw,200px);font-weight:800;font-stretch:120%;line-height:.9}
-#alarm .a2{font-size:clamp(24px,6vw,48px);font-weight:800;margin-top:14px;line-height:1.1;max-width:22ch}
+#alarm .ah{display:flex;flex-direction:column;align-items:center;max-width:100%;transform-origin:center}
+#alarm .a1{font-size:clamp(52px,16vw,190px);font-weight:800;font-stretch:120%;line-height:.9}
+#alarm .a2{font-size:clamp(22px,5.4vw,44px);font-weight:800;margin-top:14px;line-height:1.1;max-width:22ch}
 #alarm .a3{font-size:clamp(40px,12vw,110px);font-weight:800;margin-top:10px}
 #alarm .a4{font-size:clamp(18px,4vw,26px);font-weight:700;margin-top:24px;border:3px solid currentColor;border-radius:40px;padding:10px 24px}
 @keyframes blink{0%{background:var(--blink);color:#000}50%{background:#000;color:var(--blink)}}
 /* Dezent: schwarze Fläche, nur ein dicker Rahmen blinkt */
-#alarm.dezent{animation-name:rahmen;background:#000;color:var(--blink)}
+#alarm.dezent{animation-name:rahmen;background:#000;color:var(--blink);padding:40px}
 @keyframes rahmen{0%{box-shadow:inset 0 0 0 22px var(--blink)}50%{box-shadow:inset 0 0 0 22px #000}}
 /* Ab Szenenende ruhig: kein Blitzen mehr in den Umbau hinein */
-#alarm.ruhig{animation:none;background:#000;color:var(--blink);box-shadow:inset 0 0 0 10px var(--blink)}
+#alarm.ruhig{animation:none;background:#000;color:var(--blink);box-shadow:inset 0 0 0 10px var(--blink);padding:32px}
 
 /* Rückfrage und Hinweis-Leiste */
 #frage{position:fixed;inset:0;z-index:60;background:#000a;display:none;align-items:flex-end;justify-content:center;padding:16px}
 #frage.an{display:flex}
-#frage .box{background:var(--bg);border-radius:20px;padding:20px;max-width:480px;width:100%;margin-bottom:env(safe-area-inset-bottom)}
+#frage .box{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:20px;max-width:480px;width:100%;margin-bottom:env(safe-area-inset-bottom)}
 #frage p{margin:0 0 18px;font-size:18px;font-weight:600;line-height:1.4;white-space:pre-line}
-#frage p b{font-weight:800}
+#frage p b{font-weight:800;display:block;font-size:20px;margin-bottom:6px}
+#frage p b.allein{margin:0}
+#frage p{font-weight:500!important}
 #frage .knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#frage .knoepfe button{min-height:54px;border-radius:14px;background:var(--sf);font-weight:700}
+.gross,.haupt,.zusatz,#frage .knoepfe button,.steuer .klein button{text-wrap:balance}
+#frage .knoepfe button{min-height:54px;border-radius:14px;background:var(--sf);font-weight:700;padding:8px 8px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+#frage .knoepfe #frageNein{background:var(--sf)}
+:root.dunkel #frage .knoepfe #frageNein{background:#2a2a2a}
 #frage .knoepfe .ja{background:var(--ok);color:var(--okInk)}
 #frage .knoepfe .ja.rot{background:var(--rot);color:#fff}
+#toast #toastText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #toast{position:fixed;left:50%;bottom:calc(156px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:12px;font-weight:600;font-size:16px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 6px 24px #0004}
 #toast.an{display:flex}
-#alarm.an~#toast,body.imLauf #toast{bottom:auto;top:calc(16px + env(safe-area-inset-top))}
+@keyframes ruck{0%{opacity:.35}100%{opacity:1}}
+.uhr.ruck{animation:ruck .35s ease-out}
+.laufkopf.mitmeldung .marke{visibility:hidden}
+.laufkopf.schmal .tk .wort{display:none}
+#toast.oben{padding:3px 3px 3px 12px;border-radius:12px}
+#toast.imfuss.oben button{min-height:0;height:auto;align-self:stretch;border-radius:9px}
+#toast.oben.knapp{padding-left:10px;gap:6px;font-size:13.5px}
+#toast.oben.knapp button{padding:0 9px;font-size:15px}
+#toast.imfuss{box-shadow:none;font-size:15px;padding:4px 4px 4px 14px}
+#toast.imfuss #toastText{white-space:normal;overflow:visible;line-height:1.25;flex:1;hyphens:manual;-webkit-hyphens:manual}
+#toast.imfuss button{min-height:44px}
+#toast.knapp{padding:4px 4px 4px 10px;gap:8px;font-size:14px}
+#toast.knapp #toastText{line-height:1.15}
+#toast.knapp button{padding:0 10px}
+:root.dunkel #toast{background:var(--sf2);color:var(--ink);box-shadow:inset 0 0 0 1px #333}
+:root.dunkel #toast button{background:#2a2a2a;color:var(--ink);box-shadow:inset 0 0 0 1px #5a5a5a}
+#mehr{position:fixed;left:50%;transform:translateX(-50%);z-index:4;display:none;font-size:13px;line-height:1.1;font-weight:700;padding:3px 12px;border-radius:14px;background:var(--ink);color:var(--bg);opacity:.85}
+#mehr.an{display:block}
+#alarm.an~#toast{top:auto!important;bottom:calc(20px + env(safe-area-inset-bottom))!important}
 #toast button{min-height:46px;padding:0 16px;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:800;flex:none}
 @media(max-width:879px),(orientation:portrait){
   .imUmbau .uhr.mittel{font-size:clamp(48px,14vw,96px)}
@@ -328,6 +404,25 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
   .imUmbau .szname{font-size:clamp(24px,5.6vw,40px)}
   .imUmbau .aufgaben{margin-top:12px}
   .imUmbau .aufgaben li{padding-top:11px;padding-bottom:11px}
+}
+@media(max-height:700px){
+  .imUmbau .zeitzeile{display:none}
+  .imUmbau .ubzeit{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .imUmbau .ubzeit .uhrlabel{margin:0}
+  .imUmbau .ubzeit .uhr.mittel{font-size:44px;margin:0}
+  .imUmbau .los.gross{padding:8px 12px;margin-top:8px}
+  .imUmbau .los.gross .lt{font-size:19px}
+  .imUmbau .ichzeile{margin-top:10px;font-size:15px}
+  .imUmbau .aufgaben{margin-top:8px}
+  .imUmbau .aufgaben li{font-size:20px;padding-top:9px;padding-bottom:9px}
+  .zusatz{min-height:44px;margin-top:6px}
+  .weiter .haupt{min-height:62px;font-size:22px}
+  .weiter{padding-top:10px}
+  .uhr{font-size:min(14vh,24vw);margin:4px 0 8px}
+  .vorschau .los.klein{padding:6px 10px}
+  .vorschau .los .lt{font-size:16px}
+  .vorschau .los .lb{font-size:14px;margin-bottom:3px}
+  .vorschau{margin-top:14px}
 }
 @media(max-height:700px) and (max-width:879px){
   .imUmbau .ubkopf{display:none}
@@ -337,6 +432,207 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 }
 :root.dunkel .weiter .haupt{background:#000;color:var(--ink);box-shadow:inset 0 0 0 3px var(--blink)}
 @media(prefers-reduced-motion:reduce){.schalter i,.schalter i::after{transition:none}}
+@media(orientation:landscape) and (max-height:520px){
+  .uhr{font-size:min(24vh,13vw);margin:6px 0}
+  .uhr.mittel{font-size:clamp(44px,17vh,96px)}
+  .szname{font-size:clamp(22px,7vh,32px)}
+  .laufkopf{padding-top:calc(4px + env(safe-area-inset-top))}
+  .buehne{padding-top:8px}
+  .steuer .gross,.weiter .haupt{min-height:56px}
+  .imUmbau .aufgaben li,.aufgaben li{font-size:19px;padding-top:8px;padding-bottom:8px}
+  .imUmbau .ubzeit .uhr.mittel{font-size:40px}
+  #alarm{padding:12px 24px}
+  #alarm.dezent,#alarm.ruhig{padding:26px 40px}
+  #alarm .a1{font-size:clamp(34px,15vh,96px)}
+  #alarm .a2{font-size:clamp(18px,6vh,30px);margin-top:6px}
+  #alarm .a3{font-size:clamp(28px,11vh,60px);margin-top:4px}
+  #alarm .a4{margin-top:8px;padding:6px 18px;font-size:16px}
+  #alarm .a5,#alarm .a6{font-size:clamp(16px,5.5vh,26px);margin-top:6px;padding:6px 14px}
+}
+@media(orientation:portrait) and (max-height:620px){
+  #alarm .a1{font-size:52px}
+  #alarm .a3{font-size:44px;margin-top:4px}
+  #alarm .a4{margin-top:12px;padding:8px 20px}
+  #alarm .a2,#alarm .a6{margin-top:8px}
+}
+/* Sehr kleine Bildschirme: Aufgaben haben Vorrang */
+@media(orientation:portrait) and (max-height:620px){
+  .imUmbau .szname{font-size:20px;line-height:1.1}
+  .imUmbau .los.gross{padding:6px 10px;margin-top:6px}
+  .imUmbau .los.gross .lb{font-size:13px;margin-bottom:2px}
+  .imUmbau .los.gross .lt{font-size:17px}
+  .imUmbau .ubzeit{margin-top:4px}
+  .imUmbau .ubzeit .uhr.mittel{font-size:38px}
+  .imUmbau .ichzeile{margin-top:6px;font-size:14px;gap:6px}
+  .imUmbau .ichzeile .pp{font-size:13px}
+  .imUmbau .aufgaben{margin-top:6px}
+  .imUmbau .aufgaben li{font-size:18px;padding-top:7px;padding-bottom:7px;gap:8px}
+  .imUmbau .weiter{padding-top:8px;gap:8px}
+  .imUmbau .zusatz{min-height:40px;margin-top:6px;padding:4px 10px;font-size:15px}
+  .imUmbau .zusatz small{font-size:12px}
+  .imUmbau .weiter .haupt{min-height:54px;font-size:20px}
+}
+/* Kleine Höhe: Uhr und Zusatzknopf nebeneinander */
+@media(max-height:700px) and (max-width:879px),(orientation:portrait) and (max-width:879px),(orientation:landscape) and (max-height:520px){
+  .imUmbau .ubblock{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;margin-top:6px}
+  .imUmbau .ubblock .ubzeit{display:block;margin:0}
+  .imUmbau .ubblock .uhrlabel{font-size:13px;line-height:1.2;white-space:nowrap}
+  .imUmbau .ubblock .uhr.mittel{font-size:40px;margin:2px 0 0}
+  .imUmbau .ubblock .zusatz{margin:0;min-height:52px;font-size:15px;padding:4px 8px}
+  .imUmbau .ubblock .zusatz small{font-size:12px}
+}
+@media(orientation:portrait) and (max-height:620px),(orientation:landscape) and (max-height:520px){
+  .imUmbau .ichzeile{display:none}
+}
+@media(orientation:portrait) and (max-width:879px) and (min-height:701px){
+  .imUmbau .ubblock .uhr.mittel{font-size:52px}
+  .imUmbau .ubblock .uhrlabel{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .imUmbau .laufkopf .tk{min-height:38px;padding-top:0;padding-bottom:0}
+  .imUmbau .gesamt{margin-top:6px}
+  .imUmbau .weiter .haupt{min-height:50px;font-size:18px}
+  .imUmbau .weiter .haupt small{font-size:12px}
+  .imUmbau .aufgaben li{font-size:17px;padding-top:6px;padding-bottom:6px}
+  .imUmbau .aufgaben .pp{font-size:12px}
+}
+/* Telefone hochkant: Platz für die Aufgaben */
+@media(orientation:portrait) and (max-width:879px){
+  .imUmbau .zeitzeile{display:none}
+  .imUmbau .weiter .haupt{min-height:64px;font-size:22px}
+}
+@media(orientation:portrait) and (max-height:700px){
+  .imUmbau .ichzeile{margin-top:8px}
+  .imUmbau .buehne{padding-top:10px}
+  .imUmbau .laufkopf .tk{min-height:40px}
+  .imUmbau .szname{font-size:21px}
+  .imUmbau .los.gross .lt{font-size:18px}
+  .imUmbau .weiter .haupt{min-height:56px;font-size:20px}
+}
+@media(orientation:portrait) and (max-height:620px){
+  .imUmbau .szname{font-size:19px}
+  .imUmbau .los.gross .lt{font-size:17px}
+  .imUmbau .weiter .haupt{min-height:52px}
+  .imUmbau .weiter{padding-top:6px}
+  .imUmbau .buehne{padding-top:6px}
+}
+/* Alarm: Reihenfolge hochkant; im Telefon-Querformat zwei Spalten */
+#alarm .al,#alarm .ar{display:contents}
+#alarm .a1{order:1}#alarm .a2{order:2}#alarm .a7{order:3}#alarm .a6{order:4}#alarm .a5{order:5}#alarm .a3{order:6}#alarm .a4{order:7}
+/* Querformat (Telefon und iPad): Alarm zweispaltig */
+@media(orientation:landscape) and (min-width:540px){
+  #alarm .ah:not(.test){flex-direction:row;align-items:center;gap:clamp(32px,4vw,64px);width:100%;max-width:1400px}
+  #alarm .al,#alarm .ar{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0}
+  #alarm .al{flex:.8 1 0}
+  #alarm .a2{max-width:none}
+  #alarm .ar .a6,#alarm .ar .a7{max-width:none}
+  #alarm .ar .a5{max-width:90%}
+  #alarm .al .a1{font-size:min(7.5vw,16vh,150px)}
+  #alarm .al .a3{font-size:min(8vw,13vh,110px)}
+}
+@media(orientation:landscape) and (max-height:520px){
+  #alarm .a6 span{font-size:13px}
+  #alarm .a4{font-size:15px}
+  #alarm .ar .a6{max-width:none;width:100%;font-size:clamp(20px,6.5vh,30px)}
+  #alarm .a7{font-size:clamp(14px,4.4vh,18px);max-width:none}
+  #alarm .a5{font-size:clamp(15px,5vh,22px)}
+}
+#alarm.eng .a4{display:none}
+#alarm.eng .a7{font-size:15px;margin-top:4px}
+#alarm.eng .a5{font-size:min(1em,20px)}
+/* Laufende Szene auf sehr kleinen Telefonen: Auslöser der Vorschau sichtbar halten */
+@media(orientation:portrait) and (max-height:620px){
+  body:not(.imUmbau) .lauf .uhr:not(.mittel){font-size:12vh;margin:2px 0 6px}
+  body:not(.imUmbau) .lauf .szname{font-size:22px}
+  .steuer .gross{min-height:54px;font-size:18px}
+  .steuer .klein button{min-height:40px}
+  .steuer{padding-top:8px;gap:8px}
+  .vorschau{margin-top:10px;padding:10px 12px}
+}
+@media(orientation:portrait) and (max-height:620px){
+  .imUmbau .ubblock{column-gap:8px}
+  .imUmbau .ubblock .uhrlabel{font-size:12px}
+  .imUmbau .ubblock .zusatz{font-size:14px;min-height:48px}
+  .imUmbau .aufgaben li{font-size:17px;grid-template-columns:1.3em minmax(0,1fr)}
+  .imUmbau .aufgaben .pp{font-size:13px}
+}
+/* Laufende Szene, Telefon mit kleiner Höhe: erste Aufgabe der Vorschau ganz sichtbar */
+@media(orientation:portrait) and (max-height:700px){
+  body:not(.imUmbau) .lauf .uhr:not(.mittel){font-size:min(11.5vh,24vw);margin:0 0 4px}
+  body:not(.imUmbau) .buehne{padding-top:8px}
+  .zeitzeile{margin-top:4px}
+  .vorschau{margin-top:8px;padding:8px 12px}
+  .vorschau .t .k{display:inline;margin:0 4px 0 0}
+  .vorschau .t .k::after{content:":"}
+  .vorschau .t{font-size:18px}
+  .vorschau ol{margin-top:6px;font-size:16px}
+  .steuer .klein button{min-height:42px}
+  .steuer .gross{min-height:58px;font-size:19px}
+  .steuer{padding-top:8px;gap:8px}
+}
+/* Telefon-Querformat, laufende Szene: −1/+1 neben dem Hauptknopf */
+@media(orientation:landscape) and (max-height:520px){
+  .buehne:has(.steuer)>.rechts{display:contents}
+  .buehne:has(.steuer)>.links{grid-row:1}
+  .buehne:has(.steuer) .vorschau{grid-column:2;grid-row:1;align-self:start}
+  .buehne .steuer{grid-column:1/-1;grid-row:2}
+  .steuer:has(> .klein){grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:stretch;padding-top:8px;gap:8px}
+  .steuer .klein{gap:8px}
+  .steuer .klein button{min-height:52px}
+  .steuer .gross{min-height:52px;font-size:17px}
+  body:not(.imUmbau) .vorschau{margin-top:0;padding:8px 12px}
+  body:not(.imUmbau) .vorschau .t .k{display:inline;margin:0 4px 0 0}
+  body:not(.imUmbau) .vorschau .t .k::after{content:":"}
+  body:not(.imUmbau) .vorschau .t{font-size:17px}
+  body:not(.imUmbau) .vorschau ol{font-size:16px;margin-top:4px}
+}
+@media(orientation:landscape) and (max-height:360px){
+  .imUmbau .szname{font-size:20px}
+  .imUmbau .los.gross{margin-top:4px;padding:4px 10px}
+  .imUmbau .los.gross .lt{font-size:16px}
+  .imUmbau .los.gross .lb{font-size:12px;margin-bottom:0}
+  .imUmbau .ubblock{margin-top:4px}
+  .imUmbau .ubblock .uhr.mittel{font-size:34px}
+  .imUmbau .ubblock .zusatz{min-height:40px}
+  .imUmbau .ubblock .zusatz small{display:none}
+  .imUmbau .buehne{padding-top:6px}
+  body:not(.imUmbau) .lauf .uhr:not(.mittel){font-size:18vh;margin:2px 0 4px}
+  body:not(.imUmbau) .lauf .szname{font-size:20px}
+  .laufkopf .tk{min-height:38px}
+  .gesamt{margin-top:6px}
+}
+/* iPad quer: Vorschau größer */
+@media(min-width:880px) and (orientation:landscape){
+  .vorschau .t{font-size:clamp(19px,2vw,26px)}
+  .vorschau ol{font-size:clamp(18px,1.9vw,24px)}
+  .vorschau .pp{font-size:.8em}
+}
+/* Sehr kleine Höhe: „Bereit“ steht groß im Alarm, in der Vorschau hat das Los Vorrang */
+@media(orientation:portrait) and (max-height:620px),(orientation:landscape) and (max-height:360px){ .vorschau .los .lb{display:none} }
+@media(orientation:landscape) and (max-height:520px){ .ende{padding:8px 24px} .ende .uhr{font-size:min(24vh,16vw);margin:2px 0 10px} }
+@media(max-width:360px){ #alarm.dezent .a1,#alarm.ruhig .a1{font-size:44px} }
+/* Telefon quer, Meldung sichtbar: sie nimmt den Platz links neben dem Hauptknopf ein */
+@media(orientation:landscape) and (max-height:520px){
+  /* Umbau und Vor Beginn: Fußleiste über die volle Breite, Hauptknopf bleibt rechts, links ist Platz für die Meldung */
+  .buehne:has(> .rechts > .weiter)>.rechts{display:contents}
+  .buehne:has(> .rechts > .weiter)>.links{grid-column:1;grid-row:1 / span 2}
+  .buehne:has(> .rechts > .weiter) .rechts>:not(.weiter){grid-column:2}
+  .buehne:has(> .rechts > .weiter) .rechts>.aufgaben,.buehne:has(> .rechts > .weiter) .rechts>.keine{grid-row:1 / span 2;align-self:start}
+  .buehne>.rechts>.weiter{grid-column:1/-1;grid-row:3;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:44px}
+  .buehne>.rechts>.weiter::before{content:""}
+  .buehne>.rechts>.weiter>.haupt{grid-column:2}
+}
+/* Querformat Telefon */
+@media(orientation:landscape) and (max-height:520px){
+  .imUmbau .zusatz{min-height:40px;margin-top:6px;padding:4px 10px;font-size:15px}
+  .imUmbau .zusatz small{font-size:12px}
+  .imUmbau .weiter{padding-top:8px}
+  .imUmbau .ichzeile{margin-top:0;font-size:14px;gap:6px}
+  .imUmbau .ichzeile .pp{font-size:13px}
+  .imUmbau .aufgaben{margin-top:6px}
+  .imUmbau .los.gross{padding:6px 10px;margin-top:6px}
+  .imUmbau .los.gross .lt{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -344,12 +640,15 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 <div id="blatt" role="dialog" aria-modal="true"></div>
 <div id="alarm" role="alertdialog" aria-live="assertive"></div>
 <div id="frage" role="dialog" aria-modal="true"><div class="box"><p id="frageText"></p><div class="knoepfe"><button id="frageNein">Abbrechen</button><button id="frageJa" class="ja">OK</button></div></div></div>
+<button id="mehr" aria-label="Weiter unten geht es weiter" onclick="scrollBy({top:innerHeight*.6,behavior:'smooth'})">▾ weiter unten</button>
 <div id="toast" role="status"><span id="toastText"></span><button id="toastKnopf">Rückgängig</button></div>
 
 <script>
 {
-const VERSION = "1.0";
-const PFARBEN = ["#2563eb", "#db2777", "#059669", "#d97706", "#7c3aed", "#0891b2", "#dc2626", "#65a30d"];
+const VERSION = "1.2";
+const LOSARTEN = { stichwort: ["Stichwort", "Letzter Satz, z. B. „Gute Nacht!“"], licht: ["Licht", "z. B. Blackout"], musik: ["Musik", "z. B. Umbaumusik setzt ein"], vorhang: ["Vorhang", "z. B. Vorhang fällt"], abgang: ["Abgang", "z. B. Richter geht ab"], ereignis: ["Ereignis", "z. B. Applaus, Klingel"] };
+const PFARBEN = ["#2563eb", "#be185d", "#047857", "#b45309", "#7c3aed", "#0e7490", "#b91c1c", "#4d7c0f"];
+const PALT = { "#db2777": "#be185d", "#059669": "#047857", "#d97706": "#b45309", "#0891b2": "#0e7490", "#dc2626": "#b91c1c", "#65a30d": "#4d7c0f" };
 const LS = "umbau.daten", LR = "umbau.lauf", LH = "umbau.starthinweis";
 const FARBEN = [["#FFE600", "Gelb"], ["#FF8C00", "Orange"], ["#FF2D2D", "Rot"], ["#FF00D4", "Pink"], ["#00E5FF", "Cyan"], ["#39FF14", "Grün"]];
 const VORW = [15, 30, 45, 60, 90, 120];
@@ -372,6 +671,8 @@ const ICON = {
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Anzeige: Gedankenstrich nie am Zeilenanfang
+const escT = s => esc(s).replace(/ ([–—]) /g, "\u00a0$1 ");
 const uid = () => Math.random().toString(36).slice(2, 10);
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
@@ -389,15 +690,16 @@ function aufgabeHtml(a) {
 }
 
 const A = (text, ...personen) => ({ id: uid(), text, personen });
-function beispiel() {
+function beispiel() { return norm(beispielRoh()); }
+function beispielRoh() {
   return {
     titel: "Beispielstück", vorwarnung: 30, farbe: "#FFE600", ton: false, dunkel: false, geaendert: 0,
     personen: [{ id: "p1", name: "Anna", farbe: PFARBEN[0] }, { id: "p2", name: "Tom", farbe: PFARBEN[1] }, { id: "p3", name: "Lisa", farbe: PFARBEN[2] }],
     vorbeginn: { aufgaben: [A("Sofa und Sessel auf die Anfangsposition", "p1", "p2"), A("Requisitentisch prüfen: Brief, Schlüssel, Telefon", "p3"), A("Vorhang zu, Bühnenlicht aus", "p2")] },
     szenen: [
-      { id: uid(), name: "1. Akt – Wohnzimmer", dauer: 12 * 60, vorwarnung: null, umbauTitel: "Wohnzimmer → Garten",
+      { id: uid(), name: "1. Akt – Wohnzimmer", dauer: 12 * 60, vorwarnung: null, umbauTitel: "Wohnzimmer → Garten", los: { art: "stichwort", text: "Dann eben morgen!" },
         aufgaben: [A("Sofa nach hinten links", "p1", "p2"), A("Teppich einrollen und raus", "p2"), A("Gartenbank in die Mitte", "p1", "p2"), A("Blumenkübel rechts vorne", "p3")] },
-      { id: uid(), name: "2. Akt – Garten", dauer: 9 * 60, vorwarnung: 45, umbauTitel: "Garten → Küche",
+      { id: uid(), name: "2. Akt – Garten", dauer: 9 * 60, vorwarnung: 45, umbauTitel: "Garten → Küche", los: { art: "licht", text: "Blackout nach dem Mondlicht" },
         aufgaben: [A("Gartenbank raus", "p1", "p2"), A("Küchentisch und 2 Stühle rein", "p1", "p3"), A("Telefon auf den Tisch (Requisite!)", "p2"), A("Lampe über dem Tisch einschalten", "p3")] },
       { id: uid(), name: "3. Akt – Küche", dauer: 15 * 60, vorwarnung: null, umbauTitel: "", aufgaben: [] }
     ]
@@ -405,7 +707,7 @@ function beispiel() {
 }
 function norm(d) {
   const g = Object.assign({ titel: "Mein Stück", vorwarnung: 30, farbe: "#FFE600", ton: false, dunkel: false, dezent: false, geaendert: 0, personen: [], szenen: [] }, d || {});
-  g.personen = (Array.isArray(g.personen) ? g.personen : []).map((p, i) => Object.assign({ id: uid(), name: "", farbe: PFARBEN[i % PFARBEN.length] }, p));
+  g.personen = (Array.isArray(g.personen) ? g.personen : []).map((p, i) => { const q = Object.assign({ id: uid(), name: "", farbe: PFARBEN[i % PFARBEN.length] }, p); q.farbe = PALT[q.farbe] || q.farbe; return q; });
   const normA = liste => {
     // Ältere Fassungen: Aufgaben als Text, eine pro Zeile
     if (typeof liste === "string") liste = liste.split("\n").map(t => t.trim()).filter(Boolean).map(t => A(t));
@@ -421,10 +723,13 @@ function norm(d) {
   g.szenen = (Array.isArray(g.szenen) ? g.szenen : []).map(s => {
     const x = Object.assign({ id: uid(), name: "", dauer: 300, vorwarnung: null, umbauTitel: "", aufgaben: [] }, s);
     x.aufgaben = normA(x.aufgaben);
+    // Auslöser: woran man den Beginn des Umbaus erkennt (unabhängig von der Uhr)
+    x.los = Object.assign({ art: "stichwort", text: "", bereit: "" }, x.los || {});
+    if (!LOSARTEN[x.los.art]) x.los.art = "stichwort";
     return x;
   });
   // Handgriffe vor Beginn der Vorstellung (Bühne einrichten)
-  g.vorbeginn = { aufgaben: normA(g.vorbeginn?.aufgaben) };
+  g.vorbeginn = { aufgaben: normA(g.vorbeginn?.aufgaben), los: Object.assign({ art: "licht", text: "", bereit: "" }, g.vorbeginn?.los || {}) };
   return g;
 }
 
@@ -478,7 +783,16 @@ async function kontoSchreiben() {
 const eigeneVorw = s => s.vorwarnung !== null && s.vorwarnung !== "" && !isNaN(s.vorwarnung);
 const vorw = s => eigeneVorw(s) ? +s.vorwarnung : +D.vorwarnung;
 const aufgabenVon = s => s.aufgaben.filter(a => a.text.trim());
-const hatUmbau = s => !!(s && (s.umbauTitel.trim() || aufgabenVon(s).length));
+const hatUmbau = s => !!(s && (s.umbauTitel.trim() || aufgabenVon(s).length || hatLos(s)));
+const hatLos = s => !!(s && s.los && s.los.text.trim());
+const hatBereit = s => !!(s && s.los && (s.los.bereit || "").trim());
+// „Stichwort: „…““ bzw. „Licht: aus“
+const losText = s => { const a = LOSARTEN[s.los.art] || LOSARTEN.stichwort, t = s.los.text.trim(); return s.los.art === "stichwort" ? `„${t}“` : t; };
+const losArt = s => (LOSARTEN[s.los.art] || LOSARTEN.stichwort)[0];
+function losHtml(s, klasse) {
+  if (!hatLos(s) && !hatBereit(s)) return "";
+  return `<div class="los ${klasse || ""}">${hatBereit(s) ? `<span class="lb"><span class="lk">Bereit bei</span><span>${esc(s.los.bereit.trim())}</span></span>` : ""}${hatLos(s) ? `<span class="lk">Los bei ${esc(losArt(s))}</span><span class="lt">${esc(losText(s))}</span>` : ""}</div>`;
+}
 const person = id => D.personen.find(p => p.id === id);
 const pName = p => p.name.trim() || "Ohne Namen";
 // Farbige Namen hinter einer Aufgabe
@@ -513,10 +827,23 @@ function design() {
 }
 
 let frageCb = null;
+async function neuLaden() {
+  if (window.claude) { location.reload(); return; }
+  toast("Neueste Fassung wird geladen …");
+  try {
+    const r = await fetch("index.html?frisch=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error();
+    const reg = await navigator.serviceWorker?.getRegistration?.();
+    if (reg) await reg.update().catch(() => {});
+    if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+  } catch (e) { toastWeg(); frage("Keine Verbindung.\nDie App bleibt auf dieser Fassung. Später noch einmal versuchen."); return; }
+  location.reload();
+}
 function frage(text, jaText, cb, rot) {
-  $("frageText").textContent = text; $("frageJa").textContent = jaText || "OK";
+  const [kopf, ...rest] = String(text).split("\n");
+  $("frageText").innerHTML = rest.length ? `<b>${esc(kopf)}</b>${esc(rest.join("\n"))}` : `<b class="allein">${esc(kopf)}</b>`; $("frageJa").textContent = jaText || "OK";
   $("frageJa").classList.toggle("rot", !!rot);
-  $("frageJa").style.display = cb ? "" : "none"; $("frageNein").textContent = cb ? "Abbrechen" : "OK";
+  $("frageJa").style.display = cb ? "" : "none"; $("frageNein").style.gridColumn = cb ? "" : "1/-1"; $("frageNein").textContent = cb ? "Abbrechen" : "OK";
   frageCb = cb; $("frage").classList.add("an");
 }
 $("frageNein").onclick = () => { $("frage").classList.remove("an"); frageCb = null; };
@@ -527,10 +854,100 @@ let toastCb = null, toastTimer = null;
 function toast(text, rueck) {
   $("toastText").textContent = text; toastCb = rueck || null;
   $("toastKnopf").style.display = rueck ? "" : "none";
-  $("toast").classList.add("an");
+  // Im Ablauf liegt die Meldung genau auf der oberen Knopfreihe unten (−1/+1 bzw. Zweitknopf),
+  // damit sie weder Auslöser noch Aufgaben verdeckt
+  $("toast").classList.add("an"); mehrPruefen();
   clearTimeout(toastTimer); toastTimer = setTimeout(toastWeg, rueck ? 6000 : 2500);
 }
-function toastWeg() { $("toast").classList.remove("an"); toastCb = null; }
+// Verkleinert den Alarm-Inhalt, falls er nicht ganz auf den Bildschirm passt
+function alarmEinpassen() {
+  const a = $("alarm"), h = a.querySelector(".ah"); if (!h || !a.classList.contains("an")) return;
+  h.style.transform = ""; a.classList.remove("eng");
+  const cs = getComputedStyle(a), frei = innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 8;
+  const breit = a.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const mass = () => Math.min(1, frei / h.offsetHeight, breit / h.offsetWidth);
+  // Leicht zu groß: nur etwas verkleinern. Deutlich zu groß: zuerst Nebensachen kleiner machen – der Los-Text bleibt so groß wie möglich
+  let k = mass(); if (k < 0.9) { a.classList.add("eng"); k = mass(); }
+  if (k < 1) h.style.transform = `scale(${Math.floor(k * 100) / 100})`;
+}
+addEventListener("resize", alarmEinpassen);
+// Zeigt „▾ weiter unten“, wenn im Ablauf unter den festen Knöpfen noch Inhalt verborgen ist
+// Im Ablauf bekommen Meldung und „weiter unten“ eigenen Platz oben in der Fußleiste,
+// statt Auslöser oder Aufgaben zu verdecken
+function mehrPruefen() {
+  const m = $("mehr"), t = $("toast");
+  const fuss = view === "lauf" && !blattArt && !$("alarm").classList.contains("an") && document.querySelector("#app .weiter, #app .steuer, #app .endfuss");
+  if (!fuss) {
+    m.classList.remove("an");
+    if (t.classList.contains("imfuss")) { t.classList.remove("imfuss", "knapp", "oben"); t.style.height = ""; Object.assign($("toastText").style, { whiteSpace: "", overflow: "", fontSize: "" }); Object.assign(t.style, { top: "", bottom: "", left: "", width: "", transform: "", maxWidth: "", minHeight: "" }); }
+    return;
+  }
+  fuss.style.paddingTop = ""; fuss.classList.toggle("mitmeldung", t.classList.contains("an"));
+  document.querySelectorAll("#app .laufkopf.mitmeldung").forEach(k => k.classList.remove("mitmeldung", "schmal"));
+  if (t.classList.contains("an")) {
+    m.classList.remove("an"); t.classList.add("imfuss"); t.classList.remove("knapp", "oben"); t.style.height = ""; Object.assign($("toastText").style, { whiteSpace: "", overflow: "", fontSize: "" });
+    // Laufende Szene auf kleinen Bildschirmen: Meldung ersetzt kurz den Titel „Szene x von y“ (gleiche Aussage),
+    // −1/+1 und „Menü“ bleiben bedienbar
+    const kz = document.querySelector("#app .laufkopf"), mk = kz && kz.querySelector(".marke"), mb = kz && kz.querySelector(".tk");
+    if (fuss.classList.contains("steuer") && mk && mb && (innerHeight <= 700 || matchMedia("(orientation:landscape) and (max-height:520px)").matches)) {
+      kz.classList.add("mitmeldung");
+      // Schmale Telefone: „Menü“ zeigt für die Dauer der Meldung nur das Symbol, damit der Text einzeilig passt
+      if (mb.getBoundingClientRect().left - mk.getBoundingClientRect().left - 8 < 200) kz.classList.add("schmal");
+      const kr = mk.getBoundingClientRect(), br = mb.getBoundingClientRect(), w = br.left - kr.left - 8;
+      // genau so hoch wie der Menü-Knopf und bündig mit ihm: Fortschrittsbalken bleibt frei
+      t.classList.add("oben"); t.classList.toggle("knapp", w < 240);
+      Object.assign(t.style, { left: kr.left + "px", width: w + "px", maxWidth: "none", transform: "none", bottom: "auto", minHeight: "", height: br.height + "px", top: br.top + "px" });
+      // Text einzeilig: wenn nötig etwas kleiner (bis 12 px)
+      const tt = $("toastText"); tt.style.whiteSpace = "nowrap"; tt.style.overflow = "hidden";
+      for (let f = 15; f >= 12 && tt.scrollWidth > tt.clientWidth + 0.5; f -= 0.5) tt.style.fontSize = f + "px";
+      return;
+    }
+    // Telefon quer: Meldung im selben Streifen links neben dem Hauptknopf, die Fußleiste wächst nicht
+    const haupt = fuss.querySelector(".haupt, .gross");
+    if (haupt && !fuss.classList.contains("endfuss") && matchMedia("(orientation:landscape) and (max-height:520px)").matches) {
+      const fr = fuss.getBoundingClientRect(), hr = haupt.getBoundingClientRect();
+      Object.assign(t.style, { left: fr.left + "px", width: (hr.left - fr.left - 8) + "px", maxWidth: "none", transform: "none", bottom: "auto", minHeight: hr.height + "px" });
+      t.style.top = (hr.top + (hr.height - t.offsetHeight) / 2) + "px";
+      return;
+    }
+    // Umbau am Telefon: freier Platz neben der Uhr (dort stand „Los ist schon gefallen“)
+    const zp = document.querySelector("#app .zusatzplatz"), zr = zp && zp.getBoundingClientRect();
+    if (zr && zr.width > 120 && getComputedStyle(zp.parentElement).display === "grid") {
+      const uhr = zp.parentElement.getBoundingClientRect();
+      // Sehr schmal (iPhone SE 1): Text über dem Knopf
+      t.classList.toggle("knapp", zr.width < 200);
+      Object.assign(t.style, { left: zr.left + "px", width: zr.width + "px", maxWidth: "none", transform: "none", bottom: "auto", minHeight: "" });
+      // Passt Text und Knopf nicht nebeneinander: Text über dem Knopf
+      if (!t.classList.contains("knapp") && t.offsetHeight > Math.min(uhr.height, 60)) t.classList.add("knapp");
+      t.style.top = (uhr.top + (uhr.height - t.offsetHeight) / 2) + "px";
+      return;
+    }
+    t.style.minHeight = "";
+    const f0 = fuss.getBoundingClientRect();
+    Object.assign(t.style, { left: f0.left + "px", width: f0.width + "px", maxWidth: "none", transform: "none", bottom: "auto" });
+    fuss.style.paddingTop = (t.offsetHeight + 18) + "px";
+    t.style.top = (fuss.getBoundingClientRect().top + 9) + "px";
+    return;
+  }
+  const rest = document.documentElement.scrollHeight - innerHeight - scrollY;
+  if (rest < 30) { m.classList.remove("an"); return; }
+  // Telefon quer mit freiem Feld links neben dem Hauptknopf: Hinweis dort, Fußleiste bleibt flach
+  const hk = fuss.querySelector(":scope > .haupt");
+  if (hk && fuss.classList.contains("weiter") && matchMedia("(orientation:landscape) and (max-height:520px)").matches) {
+    const fr = fuss.getBoundingClientRect(), hr = hk.getBoundingClientRect();
+    m.style.bottom = "auto"; m.style.left = (fr.left + (hr.left - fr.left) / 2) + "px"; m.classList.add("an");
+    m.style.top = (hr.top + (hr.height - m.offsetHeight) / 2) + "px";
+    return;
+  }
+  fuss.style.paddingTop = "30px";
+  const fr = fuss.getBoundingClientRect();
+  // Fußleiste über beide Spalten: Hinweis über der Spalte mit dem verborgenen Inhalt (Vorschau)
+  const vs = document.querySelector("#app .vorschau"), vr = vs && vs.getBoundingClientRect();
+  const mitte = vr && fr.width > vr.width * 1.5 ? vr.left + vr.width / 2 : fr.left + fr.width / 2;
+  m.style.top = (fr.top + 5) + "px"; m.style.bottom = "auto"; m.style.left = mitte + "px"; m.classList.add("an");
+}
+addEventListener("scroll", mehrPruefen, { passive: true }); addEventListener("resize", mehrPruefen);
+function toastWeg() { $("toast").classList.remove("an"); toastCb = null; mehrPruefen(); }
 $("toastKnopf").onclick = () => { const c = toastCb; toastWeg(); c && c(); };
 
 /* ---------- Ablauf-Logik ---------- */
@@ -576,12 +993,12 @@ function zeit() {
   const f = $("fuel"); if (f) f.style.width = anteil;
   const g = $("gJetzt"); if (g) g.style.width = anteil;
   const ul = $("ubLabel"), uu = $("ubUhr");
-  if (ul && uu) { ul.textContent = r > 0 ? "Gleich – Szene endet in ca." : "Umbau läuft seit"; uu.textContent = mmss(r > 0 ? Math.ceil(r) : -r); }
-  const sa = $("szeneAus"); if (sa) sa.innerHTML = r > 0 ? "Szene ist schon zu Ende<small>Umbau-Uhr startet jetzt</small>" : "Szene ist erst jetzt zu Ende<small>Umbau-Uhr startet neu</small>";
+  if (ul && uu) { ul.textContent = r > 0 ? "Szene endet in ca." : "Umbau läuft seit"; uu.textContent = mmss(r > 0 ? Math.ceil(r) : -r); }
+  const sa = $("szeneAus"); if (sa) sa.innerHTML = r > 0 ? (hatLos(s) ? "Los ist schon gefallen" : "Szene ist schon zu Ende") + "<small>Umbau-Uhr startet jetzt</small>" : "Szene ist erst jetzt zu Ende<small>Umbau-Uhr startet neu</small>";
   const a3 = $("a3"); if (a3) a3.textContent = txt;
   if (R.phase === "alarm") {
-    $("alarm").classList.toggle("ruhig", r <= 0);
-    const a4 = $("alarm").querySelector(".a4"); if (a4) a4.textContent = r <= 0 ? "Szene überzieht · Tippen, um zu lesen" : "Tippen, um zu lesen";
+    if ($("alarm").classList.contains("ruhig") !== (r <= 0)) { $("alarm").classList.toggle("ruhig", r <= 0); alarmEinpassen(); }
+    const a4 = $("alarm").querySelector(".a4"); if (a4) a4.innerHTML = r <= 0 ? "Tippen, um zu lesen<small>Szene überzieht</small>" : "Tippen, um zu lesen";
   }
   const gz = $("gesamtzeit"); if (gz) gz.textContent = "Seit Beginn " + mmss((Date.now() - R.beginn) / 1000);
   const wl = $("warnLabel");
@@ -628,18 +1045,19 @@ function render() {
   if (view === "lauf" && R && R.phase === "alarm") {
     const s = D.szenen[R.idx];
     const p = ichP(), meine = p ? aufgabenVon(s).filter(x => x.personen.includes(p.id)) : [], n = meine.length;
-    a.innerHTML = `<div class="a1">UMBAU</div><div class="a2">${esc(ubName(s, R.idx))}</div>${p ? `<div class="a5">${esc(pName(p))}: ${n ? esc(meine[0].text.replace(/\*/g, "")) + (n > 1 ? ` <span class="mehr">und ${n - 1} weitere</span>` : "") : "keine eigene Aufgabe"}</div>` : ""}<div class="a3 zahl" id="a3"></div><div class="a4">Tippen, um zu lesen</div>`;
-    a.classList.toggle("dezent", !!D.dezent); a.classList.add("an"); zeit();
+    a.innerHTML = `<div class="ah"><div class="al"><div class="a1">UMBAU</div><div class="a2">${escT(ubName(s, R.idx))}</div><div class="a3 zahl" id="a3"></div></div><div class="ar">${hatBereit(s) ? `<div class="a7">Bereit bei: ${esc(s.los.bereit.trim())}</div>` : ""}${hatLos(s) ? `<div class="a6"><span>Los bei ${esc(losArt(s))}</span>${esc(losText(s))}</div>` : ""}${p ? `<div class="a5">${esc(pName(p))}: ${n ? esc(meine[0].text.replace(/\*/g, "")) + (n > 1 ? ` <span class="mehr">und ${n - 1} weitere</span>` : "") : "keine eigene Aufgabe"}</div>` : ""}<div class="a4">Tippen, um zu lesen</div></div>`;
+    a.classList.toggle("dezent", !!D.dezent); a.classList.add("an"); zeit(); alarmEinpassen();
   } else if (!a.dataset.test) a.classList.remove("an");
+  requestAnimationFrame(mehrPruefen);
 }
 
 function vbZeile() {
   const l = vbListe(), a = l.length;
-  if (!a) return `<li class="ub leer vb"><button class="zeile" data-act="vbBearb"><span class="pkt"><i></i></span><span class="karte">+ Vor Beginn: Bühne einrichten</span></button></li>`;
+  if (!a && !hatLos(D.vorbeginn)) return `<li class="ub leer vb"><button class="zeile" data-act="vbBearb"><span class="pkt"><i></i></span><span class="karte">+ Vor Beginn: Bühne einrichten</span></button></li>`;
   const ns = [...new Set(l.flatMap(x => x.personen))].map(person).filter(Boolean).map(pName);
   const ohne = D.personen.length ? l.filter(x => !x.personen.length).length : 0;
   return `<li class="ub vb"><button class="zeile" data-act="vbBearb"><span class="pkt"><i class="vbpkt"></i></span>
-    <span class="karte"><span class="t">Vor Beginn</span><span class="m">${a} ${a === 1 ? "Aufgabe" : "Aufgaben"}${ns.length ? " · " + esc(ns.join(", ")) : ""}${ohne ? ` · ${ohne} für alle` : ""}</span></span></button></li>`;
+    <span class="karte"><span class="t">Vor Beginn</span><span class="m">${a ? a + (a === 1 ? " Aufgabe" : " Aufgaben") : "keine Aufgaben"}${ns.length ? " · " + esc(ns.map(x => x.replace(/-/g, "\u2011")).join(", ")) : ""}${ohne ? ` · ${ohne} für alle` : ""}</span>${hatLos(D.vorbeginn) ? `<span class="m losm">Los bei ${esc(losArt(D.vorbeginn))}: ${esc(losText(D.vorbeginn))}</span>` : ""}</span></button></li>`;
 }
 function renderListe() {
   const laufOffen = R && R.phase !== "ende";
@@ -648,16 +1066,16 @@ function renderListe() {
     const a = aufgabenVon(s).length;
     const ub = hatUmbau(s)
       ? `<li class="ub"><button class="zeile" data-act="ubBearb" data-i="${i}"><span class="pkt"><i class="streifen"></i></span>
-          <span class="karte"><span class="t">${esc(ubName(s, i))}</span>
+          <span class="karte"><span class="t">${escT(ubName(s, i))}</span>
           <span class="m">${a ? a + (a === 1 ? " Aufgabe" : " Aufgaben") + " · " : ""}${(() => { const ns = [...new Set(aufgabenVon(s).flatMap(x => x.personen))].map(person).filter(Boolean).map(pName); const ohne = D.personen.length ? aufgabenVon(s).filter(x => !x.personen.length).length : 0;
-            return (ns.length ? esc(ns.join(", ")) + " · " : "") + (ohne ? `${ohne} für alle · ` : ""); })()}blinkt ${sekText(vorw(s))} vorher</span></span></button></li>`
+            return (ns.length ? esc(ns.map(x => x.replace(/-/g, "\u2011")).join(", ")) + " · " : "") + (ohne ? `${ohne} für alle · ` : ""); })()}blinkt ${sekText(vorw(s)).replace(" ", "\u00a0")}\u00a0vorher</span>${hatLos(s) ? `<span class="m losm">Los bei ${esc(losArt(s))}: ${esc(losText(s))}</span>` : ""}</span></button></li>`
       : `<li class="ub leer"><button class="zeile" data-act="ubBearb" data-i="${i}"><span class="pkt"><i></i></span>
           <span class="karte">${i === n - 1 ? "+ Umbau nach Schluss (z. B. Abbau)" : "kein Umbau · + eintragen"}</span></button></li>`;
     const rechts = sortier
-      ? `<span class="pfeile"><button data-act="hoch" data-i="${i}" aria-label="${esc(szName(s, i))} nach oben" ${i === 0 ? "disabled" : ""}>${ICON.hoch}</button><button data-act="runter" data-i="${i}" aria-label="${esc(szName(s, i))} nach unten" ${i === n - 1 ? "disabled" : ""}>${ICON.runter}</button></span>`
+      ? `<span class="pfeile"><button data-act="hoch" data-i="${i}" aria-label="${escT(szName(s, i))} nach oben" ${i === 0 ? "disabled" : ""}>${ICON.hoch}</button><button data-act="runter" data-i="${i}" aria-label="${escT(szName(s, i))} nach unten" ${i === n - 1 ? "disabled" : ""}>${ICON.runter}</button></span>`
       : "";
     return `<li class="sz"><button class="zeile" data-act="${sortier ? "" : "szBearb"}" data-i="${i}"><span class="pkt">${i + 1}</span>
-        <span class="nm">${esc(szName(s, i))}</span>${sortier ? "" : `<span class="du zahl">${dauerText(s.dauer)}</span>`}</button>${rechts}</li>${ub}`;
+        <span class="nm">${escT(szName(s, i))}</span>${sortier ? "" : `<span class="du zahl">${dauerText(s.dauer)}</span>`}</button>${rechts}</li>${ub}`;
   }).join("");
   const kopfKnoepfe = sortier ? "" : `${n > 1 ? `<button class="tk" data-act="sortieren" aria-label="Sortieren">${ICON.sort}<span class="breitnur">Sortieren</span></button>` : ""}
       <button class="tk" data-act="einstellungen" aria-label="Einstellungen">${ICON.zahnrad}</button>`;
@@ -693,21 +1111,22 @@ function renderLauf() {
   if (R.phase !== "ende" && !D.szenen[R.idx]) { R = { phase: "ende", idx: D.szenen.length, beginn: R.beginn, schluss: Date.now() }; laufSpeichern(); }
   const s = D.szenen[R.idx], nx = D.szenen[R.idx + 1], n = D.szenen.length;
   const kopf = `<div class="laufkopf"><span class="marke">${R.phase === "ende" ? esc(D.titel) : R.phase === "szene" ? `Szene ${R.idx + 1} von ${n}` : R.phase === "vorher" ? esc(D.titel) : `Umbau nach Szene ${R.idx + 1}`}</span>
-      ${R.phase === "ende" ? "" : `<button class="tk" data-act="laufmenu">${ICON.menu}Menü</button>`}</div>${gesamtBalken()}`;
+      ${R.phase === "ende" ? "" : `<button class="tk" data-act="laufmenu" aria-label="Menü">${ICON.menu}<span class="wort">Menü</span></button>`}</div>${gesamtBalken()}`;
   let inhalt;
   if (R.phase === "ende") {
     inhalt = `<div class="ende"><div class="marke" style="justify-content:center">Ablauf beendet · Dauer des Abends</div>
       <div class="uhr zahl">${mmss(((R.schluss || Date.now()) - R.beginn) / 1000)}</div>
-      <button class="haupt" data-act="zurliste" style="min-width:260px">Zur Übersicht</button></div>`;
+      <div class="endfuss"><button class="haupt" data-act="zurliste">Zur Übersicht</button></div></div>`;
   } else if (R.phase === "vorher") {
     const liste = vbListe();
     inhalt = `<div class="links">
         <span class="ubkopf vbkopf">VOR BEGINN</span>
         <div class="szname" style="margin-top:10px">Bühne einrichten</div>
         <div class="uhrlabel">Danach beginnt</div>
-        <div class="vbnext">${esc(szName(s, 0))} <span class="mut zahl">· ${dauerText(s.dauer)}</span></div>
-        <div class="uhrlabel">Uhrzeit</div>
-        <div class="uhr mittel zahl" id="vbUhr"></div>
+        <div class="vbnext">${escT(szName(s, 0))}&nbsp;<span class="mut zahl" style="white-space:nowrap">· ${dauerText(s.dauer)}</span></div>
+        ${losHtml(D.vorbeginn, "gross")}
+        <div class="ubzeit"><div class="uhrlabel">Uhrzeit</div>
+        <div class="uhr mittel zahl" id="vbUhr"></div></div>
       </div>
       <div class="rechts">
         ${liste.length ? ichZeile(liste) + `<ol class="aufgaben${ichP() ? " mit-ich" : ""}">${liste.map(a => `<li${zuordStil(a)}><span>${aufgabeVoll(a)}</span></li>`).join("")}</ol>` : '<p class="keine">Keine Aufgaben eingetragen.</p>'}
@@ -716,11 +1135,11 @@ function renderLauf() {
   } else if (R.phase === "szene") {
     const liste = aufgabenVon(s), d = +s.dauer || 1, w = Math.min(100, vorw(s) / d * 100);
     const vorschau = hatUmbau(s)
-      ? `<div class="vorschau"><div class="k">Danach umbauen</div><div class="t">${esc(ubName(s, R.idx))}</div>${liste.length ? `<ol>${liste.map(a => `<li${zuordStil(a)}>${aufgabeVoll(a)}</li>`).join("")}</ol>` : ""}</div>`
-      : `<div class="vorschau ohne"><div class="k">Danach</div><div class="t">${nx ? "Kein Umbau, weiter mit " + esc(szName(nx, R.idx + 1)) : "Letzte Szene, danach Schluss"}</div></div>`;
+      ? `<div class="vorschau"><div class="t"><span class="k">Danach umbauen</span> ${escT(ubName(s, R.idx))}</div>${losHtml(s, "klein")}${liste.length ? `<ol>${liste.map(a => `<li${zuordStil(a)}><span class="zf">${aufgabeVoll(a)}</span></li>`).join("")}</ol>` : ""}</div>`
+      : `<div class="vorschau ohne"><div class="k">Danach</div><div class="t">${nx ? "Kein Umbau, weiter mit " + escT(szName(nx, R.idx + 1)) : "Letzte Szene, danach Schluss"}</div></div>`;
     inhalt = `<div class="links">
         <div class="marke"><span class="live ${R.pause != null ? "aus" : ""}"></span>${R.pause != null ? "Zeit angehalten" : "Szene läuft"}</div>
-        <div class="szname">${esc(szName(s, R.idx))}</div>
+        <div class="szname">${escT(szName(s, R.idx))}</div>
         <div class="uhr zahl" id="uhr" role="timer"></div>
         <div class="zeitbalken">${hatUmbau(s) ? `<div class="warnab streifen" style="width:${w}%"></div>` : ""}<div class="fuel" id="fuel"></div></div>
         <div class="zeitzeile zahl"><span id="warnLabel"></span><span id="gesamtzeit"></span></div>
@@ -728,7 +1147,7 @@ function renderLauf() {
       <div class="rechts">${vorschau}
         <div class="steuer">
           <div class="klein"><button data-act="minus" aria-label="Eine Minute weniger">−1 Min</button><button data-act="plus" aria-label="Eine Minute mehr">+1 Min</button></div>
-          ${hatUmbau(s) ? `<button class="gross gelb" data-act="jetzt">Szene ist aus – Umbau jetzt</button>`
+          ${hatUmbau(s) ? `<button class="gross gelb" data-act="jetzt">Szene ist aus&nbsp;– Umbau jetzt</button>`
                         : `<button class="gross" data-act="weiter">${nx ? "Nächste Szene jetzt starten" : "Ablauf beenden"}</button>`}
         </div>
       </div>`;
@@ -736,19 +1155,25 @@ function renderLauf() {
     const liste = aufgabenVon(s);
     inhalt = `<div class="links">
         <span class="ubkopf streifen">UMBAU</span>
-        <div class="szname" style="margin-top:10px">${esc(ubName(s, R.idx))}</div>
-        <div class="uhrlabel" id="ubLabel"></div>
-        <div class="uhr mittel zahl" id="ubUhr" role="timer"></div>
-        <div class="zeitzeile zahl"><span>nach ${esc(szName(s, R.idx))}</span><span id="gesamtzeit"></span></div>
+        <div class="szname" style="margin-top:10px">${escT(ubName(s, R.idx))}</div>
+        ${losHtml({ los: Object.assign({}, s.los, { bereit: "" }) }, "gross")}
+        <div class="ubblock"><div class="ubzeit"><div class="uhrlabel" id="ubLabel"></div>
+        <div class="uhr mittel zahl" id="ubUhr" role="timer"></div></div>
+        ${R.endeGesetzt ? '<div class="zusatzplatz"></div>' : '<button class="zusatz" data-act="szeneAus" id="szeneAus"></button>'}</div>
+        <div class="zeitzeile zahl"><span>nach ${escT(szName(s, R.idx))}</span><span id="gesamtzeit"></span></div>
       </div>
       <div class="rechts">
         ${liste.length ? ichZeile(liste) + `<ol class="aufgaben${ichP() ? " mit-ich" : ""}">${liste.map(a => `<li${zuordStil(a)}><span>${aufgabeVoll(a)}</span></li>`).join("")}</ol>` : '<p class="keine">Keine einzelnen Aufgaben eingetragen.</p>'}
-        <div class="weiter">${R.endeGesetzt ? "" : '<button class="zusatz" data-act="szeneAus" id="szeneAus"></button>'}<button class="haupt" data-act="weiter"><span>Umbau fertig${nx ? `<small>Weiter mit Szene ${R.idx + 2} · ${dauerText(nx.dauer)}</small>` : "<small>Danach ist der Ablauf beendet</small>"}</span></button></div>
+        <div class="weiter"><button class="haupt" data-act="weiter"><span>Umbau fertig${nx ? `<small>Weiter mit Szene ${R.idx + 2} · ${dauerText(nx.dauer)}</small>` : "<small>Danach ist der Ablauf beendet</small>"}</span></button></div>
       </div>`;
   }
   $("app").innerHTML = `<div class="lauf">${kopf}<div class="buehne">${inhalt}</div></div>`;
   const ansicht = R.phase + R.idx;
-  if (ansicht !== letzteAnsicht) { letzteAnsicht = ansicht; sperrBis = Date.now() + 800; }
+  if (ansicht !== letzteAnsicht) {
+    letzteAnsicht = ansicht; sperrBis = Date.now() + 800; scrollTo(0, 0);
+    // Sichtbare Rückmeldung: Knöpfe sind kurz gesperrt (gegen Doppeltipps)
+    document.body.classList.add("sperre"); clearTimeout(window.sperrT); window.sperrT = setTimeout(() => document.body.classList.remove("sperre"), 800);
+  }
   zeit();
 }
 
@@ -756,12 +1181,24 @@ function renderLauf() {
 function blattAuf(html, art) {
   const neu = blattArt !== art;
   const st = $("blatt").scrollTop;
-  blattArt = art; $("blatt").innerHTML = html; $("blatt").classList.add("auf"); toastWeg();
-  document.querySelectorAll("#blatt textarea[data-t]").forEach(hoehe);
+  blattArt = art; $("mehr").classList.remove("an"); $("blatt").innerHTML = html; $("blatt").classList.add("auf"); toastWeg();
+  document.querySelectorAll("#blatt textarea[data-t], #blatt textarea.auto").forEach(hoehe);
   $("blatt").scrollTop = neu ? 0 : st;
+  kopfMitte();
 }
+// Blatt-Kopf: beide Seitenspalten so breit wie der Knopf rechts, damit der Titel genau in der Bildschirmmitte steht
+function kopfMitte() {
+  document.querySelectorAll("#blatt .kopf.mitte").forEach(k => {
+    const b = k.querySelector("button"); if (!b) return;
+    k.style.gridTemplateColumns = "";
+    const w = Math.ceil(b.getBoundingClientRect().width);
+    k.style.gridTemplateColumns = `${w}px minmax(0,1fr) ${w}px`;
+  });
+}
+addEventListener("resize", kopfMitte);
+document.fonts && document.fonts.ready.then(kopfMitte);
 function hoehe(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
-function blattWeg() { blattArt = null; $("blatt").classList.remove("auf"); $("blatt").innerHTML = ""; }
+function blattWeg() { requestAnimationFrame(mehrPruefen); blattArt = null; $("blatt").classList.remove("auf"); $("blatt").innerHTML = ""; }
 function blattZu() {
   if (blattArt === "einst") {
     const benutzt = new Set(D.szenen.flatMap(s => s.aufgaben.flatMap(a => a.personen)));
@@ -782,6 +1219,7 @@ const VB = -2; // bi für „Vor Beginn“
 const bs = () => bi === VB ? D.vorbeginn : D.szenen[bi];
 const neuZeichnen = () => bi === VB ? blattVorBeginn() : blattSzene(bi);
 const vbListe = () => aufgabenVon(D.vorbeginn);
+const hatVorBeginn = () => vbListe().length > 0 || hatLos(D.vorbeginn);
 function tasksHtml(s) {
   if (!s.aufgaben.length) return "";
   return `<ol class="tasks">${s.aufgaben.map((a, k) => `<li class="task">
@@ -802,11 +1240,21 @@ function vorwHinweis() {
   const zuLang = hatUmbau(s) && vorw(s) >= (+s.dauer || 0);
   e.hidden = !zuLang;
 }
+const losPlatz = s => s === D.vorbeginn ? ({ licht: "z. B. Saallicht aus", stichwort: "z. B. „Toi, toi, toi!“", musik: "z. B. Einlassmusik endet", vorhang: "z. B. Vorhang öffnet sich" }[s.los.art] || LOSARTEN[s.los.art][1]) : LOSARTEN[s.los.art][1];
+function losEditor(s, frageText) {
+  return `<div class="feld"><span class="lab">Los bei … (Auslöser)</span>
+        <small>${frageText}</small>
+        <div class="chips klein" role="group" aria-label="Art des Auslösers">${Object.entries(LOSARTEN).map(([k, [nm]]) => `<button data-act="losArt" data-v="${k}" aria-pressed="${s.los.art === k}">${nm}</button>`).join("")}</div>
+        <textarea rows="1" class="auto" id="fLos" data-f="losText" placeholder="${esc(losPlatz(s))}" enterkeyhint="done" autocomplete="off" aria-label="Auslöser" style="margin-top:8px">${esc(s.los.text)}</textarea>
+        <label for="fBereit" class="unterlab">Bereit machen bei … <span class="mut">(optional)</span></label>
+        <textarea rows="1" class="auto" id="fBereit" data-f="losBereit" placeholder="z. B. Stichwort davor oder „Musik wird leiser“" enterkeyhint="done" autocomplete="off">${esc(s.los.bereit || "")}</textarea></div>`;
+}
 function blattVorBeginn() {
   bi = VB;
   const s = D.vorbeginn;
   blattAuf(`${kopfBlatt("Vor Beginn")}${inhaltBlatt(`
     <section class="abschnitt"><div class="abtitel"><i class="vbpkt"></i>Bühne einrichten, bevor das Stück beginnt</div><div class="gruppe">
+      ${losEditor(D.vorbeginn, "Woran erkennst du, dass das Stück beginnt? Zum Beispiel Saallicht aus oder Freigabe der Spielleitung.")}
       <div class="feld"><span class="lab">Was ist vorher zu tun – und wer?</span>
         ${tasksHtml(s)}
         <button class="tasknew" data-act="taskNeu">+ Aufgabe</button>
@@ -815,6 +1263,7 @@ function blattVorBeginn() {
 }
 function blattSzene(i, fokus) {
   bi = i;
+  if (!D.szenen[i].los) D.szenen[i].los = { art: "stichwort", text: "" };
   const s = D.szenen[i], n = D.szenen.length, eig = eigeneVorw(s);
   let chips = VORW.filter(v => v !== +D.vorwarnung);
   if (eig && !chips.includes(+s.vorwarnung)) { chips.push(+s.vorwarnung); chips.sort((a, b) => a - b); }
@@ -827,10 +1276,11 @@ function blattSzene(i, fokus) {
     </div></section>
     <section class="abschnitt" id="abUmbau"><div class="abtitel"><i class="streifen"></i>Umbau nach dieser Szene</div><div class="gruppe ub">
       <div class="feld"><label for="fUT">Titel</label><input type="text" id="fUT" data-f="umbauTitel" value="${esc(s.umbauTitel)}" placeholder="z. B. Wohnzimmer → Garten" enterkeyhint="done" autocomplete="off"></div>
+      ${losEditor(s, "Woran erkennst du, dass der Umbau jetzt beginnt – unabhängig von der Uhr?")}
       <div class="feld"><span class="lab">Was ist zu tun – und wer?</span>
         ${tasksHtml(s)}
         <button class="tasknew" data-act="taskNeu">+ Aufgabe</button>
-        <small>${D.personen.length ? (D.szenen.some(x => x.aufgaben.some(a => a.personen.length)) ? "" : "Namen antippen, um Personen zuzuordnen – mehrere sind möglich. Eine neue Aufgabe übernimmt die Personen der vorherigen.") : "Mit „+ Person“ legst du Leute an, die beim Umbau helfen. Sie stehen dann bei jeder Aufgabe zur Auswahl."}</small>
+        <small>${!s.aufgaben.length ? "" : D.personen.length ? (D.szenen.some(x => x.aufgaben.some(a => a.personen.length)) ? "" : "Namen antippen, um Personen zuzuordnen – mehrere sind möglich. Eine neue Aufgabe übernimmt die Personen der vorherigen.") : "Mit „+ Person“ unter einer Aufgabe legst du Leute an, die beim Umbau helfen. Sie stehen dann bei jeder Aufgabe zur Auswahl."}</small>
         <small>Leer lassen = kein Umbau. Theaterpause? Als Umbau mit Titel „Pause“ eintragen.</small></div>
       <div class="feld"><span class="lab">Blinken wie lange vor Szenenende?</span>
         <div class="chips" role="group" aria-label="Vorwarnung">
@@ -842,7 +1292,7 @@ function blattSzene(i, fokus) {
     <section class="abschnitt"><h2>Weitere Aktionen</h2><div class="aktionen">
       <button data-act="duplizieren" ${view === "lauf" ? 'class="breit"' : ""}>${ICON.kopie}Duplizieren</button>
       ${view === "lauf" ? "" : `<button data-act="loeschen" class="rot">${ICON.muell}Löschen</button>`}
-      ${view === "lauf" ? "" : `<button data-act="abhier" class="breit">${ICON.play}Ablauf ab dieser Szene starten</button>`}
+      ${view === "lauf" ? "" : `<button data-act="abhier" class="breit">${ICON.play}<span>Ab hier starten<small>Ablauf beginnt mit dieser Szene</small></span></button>`}
     </div></section>`)}`, "szene");
   vorwHinweis();
   if (fokus === "umbau") {
@@ -885,20 +1335,21 @@ function blattEinstellungen() {
       <button class="schalter" role="switch" aria-checked="${!!D.dunkel}" data-act="dunkel"><span>Dunkle Ansicht<span class="unter">Schwarzer Hintergrund und gedämpfte Schrift, auch beim Lesen der Aufgaben. Gegen Lichtschein auf der Hinterbühne.</span></span><i></i></button>
     </div></section>
     <section class="abschnitt"><h2>Daten</h2><div class="liste">
+      <button data-act="neuladen"><span>App neu laden<span class="unter">Holt sofort die neueste Fassung. Deine Szenen bleiben erhalten.</span></span><span class="wert">${ICON.neu}</span></button>
       <button data-act="uebertragen"><span>Auf anderes Gerät übertragen</span><span class="wert">${ICON.weiter}</span></button>
       <button data-act="beispiel"><span>Beispiel laden</span></button>
       <button data-act="leeren" class="rot"><span>Alle Szenen löschen</span></button>
     </div></section>
     <section class="abschnitt"><h2>So funktioniert’s</h2><div class="gruppe text"><ol>
       <li>Szenen in der richtigen Reihenfolge anlegen, jeweils mit ungefährer Dauer.</li>
-      <li>Nach jeder Szene eintragen, was umgebaut wird – und wer es macht.</li>
+      <li>Nach jeder Szene eintragen, was umgebaut wird – und wer es macht. Unter „Los bei …“ das Stichwort oder Ereignis, bei dem der Umbau wirklich beginnt.</li>
       <li>Optional „Vor Beginn“: Handgriffe zum Einrichten der Bühne. Sie stehen nach „Ablauf starten“ zuerst da; „Stück beginnt“ startet Szene 1. Ohne diese Liste läuft Szene 1 sofort.</li>
       <li>„Ablauf starten“ tippen, wenn die erste Szene beginnt – oder vorher, wenn es eine „Vor Beginn“-Liste gibt.</li>
       <li>Kurz vor Szenenende blinkt der ganze Bildschirm. Antippen – dann steht da in Ruhe, was zu tun ist.</li>
       <li>Nach dem Umbau „Umbau fertig“ tippen. Die Zeit der nächsten Szene läuft.</li>
     </ol>
     <p><b>Vor der Vorstellung:</b> In den Geräte-Einstellungen unter „Anzeige &amp; Helligkeit“ die automatische Sperre auf „Nie“ stellen, sonst geht der Bildschirm aus und es blinkt nichts. Helligkeit herunterdrehen und das Gerät so hinlegen, dass das Blinken nicht in den Saal leuchtet.</p>
-    <p><b>Nach einem Update:</b> Die neue Fassung ist beim übernächsten Öffnen da. Vor der Probe die App zweimal öffnen und unten die Versionsnummer prüfen.</p>
+    <p><b>Nach einem Update:</b> Oben unter „Daten“ auf „App neu laden“ tippen und unten die Versionsnummer prüfen.</p>
     <p>Noch dunkler geht es unter „Bedienungshilfen → Anzeige &amp; Textgröße → Weißpunkt reduzieren“.</p></div></section>
     <p class="mut" style="text-align:center;font-size:14px">Umbau-Taktgeber · Version ${VERSION}</p>`)}`, "einst");
 }
@@ -924,7 +1375,7 @@ function blattLaufMenu() {
     ${R.phase === "vorher" ? `<section class="abschnitt"><div class="aktionen"><button data-act="vbBearb" class="breit">„Vor Beginn“ bearbeiten</button></div></section>` : ""}
     ${laeuft ? `<section class="abschnitt"><div class="aktionen">
       ${R.phase === "szene" ? `<button data-act="pause" class="breit">${R.pause != null ? ICON.play + "Zeit weiterlaufen lassen" : ICON.pause + "Zeit anhalten"}</button>` : ""}
-      <button data-act="neuBeginnen" class="breit">${ICON.neu}Szene ${R.idx + 1} von vorn zählen (volle Dauer)</button>
+      <button data-act="neuBeginnen" class="breit">${ICON.neu}<span>Szene ${R.idx + 1} von vorn zählen<small>mit voller Dauer</small></span></button>
       <button data-act="szBearbLauf" class="breit">Szene ${R.idx + 1} bearbeiten</button>
     </div></section>` : ""}
     <section class="abschnitt"><div class="liste">
@@ -932,7 +1383,7 @@ function blattLaufMenu() {
     </div></section>
     ${D.personen.length ? `<section class="abschnitt"><h2>Ich bin …</h2>${ichAuswahl("m")}</section>` : ""}
     <section class="abschnitt"><h2>Zu Szene springen</h2><div class="liste">
-      ${D.szenen.map((x, i) => `<button data-act="springe" data-i="${i}"><span><b>${i + 1}</b>&nbsp; ${esc(szName(x, i))}${i === R.idx && R.phase !== "ende" && R.phase !== "vorher" ? ' <span class="mut">(jetzt)</span>' : ""}</span><span class="wert zahl">${dauerText(x.dauer)}</span></button>`).join("")}
+      ${D.szenen.map((x, i) => `<button data-act="springe" data-i="${i}"><span><b>${i + 1}</b>&nbsp; ${escT(szName(x, i))}${i === R.idx && R.phase !== "ende" && R.phase !== "vorher" ? ' <span class="mut">(jetzt)</span>' : ""}</span><span class="wert zahl">${dauerText(x.dauer)}</span></button>`).join("")}
     </div><p class="mut" style="font-size:14px;margin:8px 2px">Die gewählte Szene beginnt sofort mit ihrer vollen Dauer.</p></section>
     <section class="abschnitt"><div class="liste"><button data-act="beenden" class="rot">Ablauf beenden</button></div></section>`)}`, "laufmenu");
 }
@@ -940,7 +1391,10 @@ function blattLaufMenu() {
 /* ---------- Eingaben ---------- */
 $("blatt").addEventListener("input", e => {
   const t = e.target;
-  if (t.dataset.f && bi >= 0) {
+  if ((t.dataset.f === "losText" || t.dataset.f === "losBereit") && bs()) {
+    if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, " ");
+    bs().los[t.dataset.f === "losText" ? "text" : "bereit"] = t.value; hoehe(t); speichern();
+  } else if (t.dataset.f && bi >= 0) {
     const s = D.szenen[bi]; if (!s) return;
     const f = t.dataset.f;
     if (f === "min" || f === "sek") {
@@ -951,6 +1405,7 @@ $("blatt").addEventListener("input", e => {
         laufSpeichern();
       }
     }
+    else if (f === "losText") s.los.text = t.value;
     else s[f] = t.value;
     speichern(); vorwHinweis();
   } else if (t.dataset.t !== undefined && bs()) {
@@ -994,7 +1449,7 @@ function personHierFertig(inp) {
 }
 $("blatt").addEventListener("focusout", e => { if (e.target.dataset?.pneu !== undefined) personHierFertig(e.target); });
 $("blatt").addEventListener("keydown", e => {
-  if (e.key !== "Enter" || !(e.target.tagName === "INPUT" || e.target.dataset.t !== undefined)) return;
+  if (e.key !== "Enter" || !(e.target.tagName === "INPUT" || e.target.dataset.t !== undefined || e.target.classList.contains("auto"))) return;
   e.preventDefault();
   const t = e.target;
   if (t.dataset.t !== undefined && bs()) {
@@ -1019,7 +1474,7 @@ function losGehts(k) {
       ${ichAuswahl("start")}</div></div></section>`)}`, "ichstart");
     return;
   }
-  const los = () => { R = null; if (k === 0 && vbListe().length) { R = { phase: "vorher", idx: 0, beginn: null }; laufSpeichern(); view = "lauf"; render(); wach(); } else starte(k); };
+  const los = () => { R = null; if (k === 0 && hatVorBeginn()) { R = { phase: "vorher", idx: 0, beginn: null }; laufSpeichern(); view = "lauf"; render(); wach(); } else starte(k); };
   if (lsGet(LH)) { los(); return; }
   frage("Bevor es losgeht:\nStell in den Geräte-Einstellungen unter „Anzeige & Helligkeit“ die automatische Sperre auf „Nie“. Sonst geht der Bildschirm aus und es blinkt nichts.\nGerät geladen? Der Bildschirm bleibt bis zum Schluss an.", "Verstanden, starten",
     () => { lsSet(LH, "1"); los(); });
@@ -1034,10 +1489,10 @@ document.addEventListener("click", e => {
   switch (act) {
     case "szBearb": blattSzene(i); break;
     case "ubBearb": blattSzene(i, "umbau"); break;
-    case "vbBearb": blattVorBeginn(); if (!D.vorbeginn.aufgaben.length) { D.vorbeginn.aufgaben.push(A("")); speichern(); blattVorBeginn(); fokusTask(0); } break;
-    case "stueckBeginnt": mitRueckgaengig("Szene 1 läuft", () => { R = null; starte(0); }); break;
+    case "vbBearb": blattVorBeginn(); if (!D.vorbeginn.aufgaben.length && !hatLos(D.vorbeginn)) { D.vorbeginn.aufgaben.push(A("")); speichern(); blattVorBeginn(); fokusTask(0); } break;
+    case "stueckBeginnt": mitRueckgaengig("Szene\u00a01 läuft", () => { R = null; starte(0); }); break;
     case "neu":
-      D.szenen.push({ id: uid(), name: "", dauer: 300, vorwarnung: null, umbauTitel: "", aufgaben: [] });
+      D.szenen.push(norm({ szenen: [{}] }).szenen[0]);
       speichern(); render(); blattSzene(D.szenen.length - 1);
       $("fName")?.focus(); break;
     case "sortieren": sortier = true; render(); break;
@@ -1096,6 +1551,12 @@ document.addEventListener("click", e => {
       const p = D.personen[+b.dataset.k], j = PFARBEN.indexOf(p.farbe);
       p.farbe = PFARBEN[(j + 1) % PFARBEN.length]; speichern(); blattEinstellungen(); break;
     }
+    case "neuladen": neuLaden(); break;
+    case "losArt": {
+      const s = bs(); s.los.art = b.dataset.v; speichern();
+      b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      const f = $("fLos"); if (f) { f.placeholder = losPlatz(s); f.focus(); } break;
+    }
     case "vorw": D.szenen[bi].vorwarnung = b.dataset.v === "" ? null : +b.dataset.v; speichern(); blattSzene(bi); break;
     case "stdvorw": D.vorwarnung = +b.dataset.v; speichern(); blattEinstellungen(); break;
     case "abhier": { const k = bi; blattWeg(); losGehts(k); break; }
@@ -1105,8 +1566,8 @@ document.addEventListener("click", e => {
     case "laufmenu": blattLaufMenu(); break;
     case "beenden": frage("Ablauf wirklich beenden?", "Beenden", () => { R = null; laufSpeichern(); view = "liste"; blattZu(); wach(); }, true); break;
     case "zurliste": R = null; laufSpeichern(); view = "liste"; render(); wach(); break;
-    case "springe": { const k = i; frage("Zu Szene " + (k + 1) + " springen? Sie beginnt sofort.", "Springen", () => { blattWeg(); mitRueckgaengig("Szene " + (k + 1) + " läuft", () => starte(k)); }); break; }
-    case "szeneAus": mitRueckgaengig("Umbau-Uhr steht auf 0", () => { R.ende = Date.now(); R.endeGesetzt = true; laufSpeichern(); render(); }); break;
+    case "springe": { const k = i; frage("Zu Szene " + (k + 1) + " springen? Sie beginnt sofort.", "Springen", () => { blattWeg(); mitRueckgaengig("Szene\u00a0" + (k + 1) + " läuft", () => starte(k)); }); break; }
+    case "szeneAus": mitRueckgaengig("Uhr\u00a0auf\u00a00", () => { R.ende = Date.now(); R.endeGesetzt = true; laufSpeichern(); render(); }); break;
     case "neuBeginnen": { const k = R.idx; blattWeg(); mitRueckgaengig("Szene " + (k + 1) + " beginnt neu", () => starte(k)); break; }
     case "szBearbLauf": blattSzene(R.idx); break;
     case "pause":
@@ -1114,10 +1575,14 @@ document.addEventListener("click", e => {
       laufSpeichern(); blattZu(); break;
     case "minus": case "plus": {
       const d = act === "plus" ? 60 : -60;
-      mitRueckgaengig(d > 0 ? "1 Minute dazu" : "1 Minute weniger", () => {
-        if (R.pause != null) R.pause += d; else R.ende += d * 1000;
-        laufSpeichern(); tick();
-      });
+      // Keine Rückgängig-Meldung: −1 ist das Gegenstück zu +1, beide bleiben immer erreichbar.
+      // Nur wenn −1 das Blinken auslöst, bleibt es rückgängig zu machen (Meldung unten im Blinkbild).
+      const vorher = kopie(R);
+      toastWeg();
+      if (R.pause != null) R.pause += d; else R.ende += d * 1000;
+      laufSpeichern(); tick();
+      if (R.phase !== vorher.phase) toast("1 Minute weniger", () => { R = vorher; laufSpeichern(); view = "lauf"; render(); wach(); });
+      const u = document.querySelector("#app .uhr"); if (u) { u.classList.remove("ruck"); void u.offsetWidth; u.classList.add("ruck"); }
       break;
     }
     case "jetzt":
@@ -1125,7 +1590,7 @@ document.addEventListener("click", e => {
       break;
     case "weiter": {
       const k = R.idx + 1;
-      mitRueckgaengig(D.szenen[k] ? "Szene " + (k + 1) + " läuft" : "Ablauf beendet", () => starte(k));
+      mitRueckgaengig(D.szenen[k] ? "Szene\u00a0" + (k + 1) + " läuft" : "Ablauf beendet", () => starte(k));
       break;
     }
     case "farbe": D.farbe = b.dataset.f; speichern(); design(); blattEinstellungen(); break;
@@ -1139,7 +1604,7 @@ document.addEventListener("click", e => {
     case "dunkel": D.dunkel = !D.dunkel; speichern(); b.setAttribute("aria-checked", D.dunkel); design(); break;
     case "testblink": {
       const a = $("alarm"); a.dataset.test = "1";
-      a.innerHTML = '<div class="a1">UMBAU</div><div class="a2">So sieht die Vorwarnung aus</div><div class="a4">Tippen zum Beenden</div>';
+      a.innerHTML = '<div class="ah test"><div class="a1">UMBAU</div><div class="a2">So sieht die Vorwarnung aus</div><div class="a4">Tippen zum Beenden</div></div>';
       a.classList.toggle("dezent", !!D.dezent); a.classList.remove("ruhig"); a.classList.add("an"); if (D.ton) { audioFreigeben(); piep(true); } break;
     }
     case "teilen":
@@ -1166,11 +1631,11 @@ document.addEventListener("click", e => {
       toast("Beispiel geladen", () => { D = alt; speichern(); render(); }); break;
     }
     case "leerNeu": {
-      const alt = kopie(D); D.szenen = []; D.personen = []; D.vorbeginn = { aufgaben: [] }; D.titel = "Mein Stück"; speichern(); render();
+      const alt = kopie(D); D.szenen = []; D.personen = []; D.vorbeginn = { aufgaben: [], los: { art: "licht", text: "", bereit: "" } }; D.titel = "Mein Stück"; speichern(); render();
       toast("Beispiel entfernt", () => { D = norm(alt); lsSet(LS, JSON.stringify(D)); render(); }); break;
     }
     case "leeren": frage("Wirklich alle Szenen löschen?", "Alle löschen", () => {
-      const alt = kopie(D.szenen), altVB = kopie(D.vorbeginn); D.szenen = []; D.vorbeginn = { aufgaben: [] }; R = null; laufSpeichern(); speichern(); blattZu();
+      const alt = kopie(D.szenen), altVB = kopie(D.vorbeginn); D.szenen = []; D.vorbeginn = { aufgaben: [], los: { art: "licht", text: "", bereit: "" } }; R = null; laufSpeichern(); speichern(); blattZu();
       toast("Alle Szenen gelöscht", () => { D.szenen = alt; D.vorbeginn = altVB; speichern(); render(); });
     }, true); break;
   }

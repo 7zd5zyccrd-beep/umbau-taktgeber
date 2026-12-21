@@ -8,6 +8,7 @@ Web-App für die Umbauten bei einem Theaterstück, für iPhone und iPad.
 2. Nach jeder Szene eintragen, was umgebaut wird: Titel und Aufgaben.
    Jede Aufgabe lässt sich einer oder mehreren Personen zuordnen (Namen antippen).
    Das Team legst du in den Einstellungen unter „Team“ an oder direkt bei einer Aufgabe mit „+ Person“.
+   Bei jedem Umbau kannst du unter „Los bei …“ einen Auslöser eintragen: ein Stichwort (letzter Satz) oder ein Ereignis wie Licht, Musik, Vorhang oder Abgang. Er steht in der Vorschau, groß im Blinken und in der Umbau-Ansicht – so weißt du unabhängig von der Uhr, wann es wirklich losgeht.
    Ganz oben in der Übersicht gibt es „Vor Beginn“: Handgriffe, die vor Stückbeginn zu erledigen sind (Möbel auf Anfangsposition, Requisiten prüfen …). Nach „Ablauf starten“ erscheint diese Liste zuerst; „Stück beginnt“ startet Szene 1 und die Zeit.
    Unter „Ich bin …“ (Einstellungen oder Menü im Ablauf, beim ersten Start wird gefragt) wählt jedes Gerät seine Person: eigene Aufgaben werden hervorgehoben, fremde abgeschwächt, und der Alarm nennt die erste eigene Aufgabe.
 3. „Ablauf starten“, wenn die erste Szene beginnt.
@@ -23,7 +24,7 @@ anhalten, eine Szene neu beginnen lassen, zu einer Szene springen oder die dunkl
 - Automatische Sperre auf „Nie“ stellen (Einstellungen → Anzeige & Helligkeit), sonst geht der Bildschirm aus.
 - Helligkeit herunterdrehen und das Gerät so hinlegen, dass das Blinken nicht in den Saal leuchtet.
 - Offene Seitenbühne? In den Einstellungen „Dezent blinken“ einschalten: Dann blinkt nur ein farbiger Rahmen. Ab Szenenende blinkt es ohnehin nicht mehr.
-- Nach einem Update ist die neue Fassung beim übernächsten Öffnen da. Versionsnummer steht unten in den Einstellungen.
+- Nach einem Update in den Einstellungen unter „Daten“ auf „App neu laden“ tippen. Die Versionsnummer steht ganz unten in den Einstellungen.
 
 ## Technik
 
