@@ -3,6 +3,10 @@
   Umbau-Taktgeber
 
   Änderungsliste
+  v1.3 · 21.12.2026 · Display bleibt während des Ablaufs von selbst an (Wake Lock,
+                      auf iPhone/iPad zusätzlich stummes Hintergrundvideo). Der
+                      Hinweis „automatische Sperre auf Nie“ entfällt; er erscheint
+                      nur noch, falls das Wachhalten auf einem Gerät scheitert.
   v1.2 · 20.12.2026 · „Bereit machen bei …“ als zweiter, optionaler Auslöser;
                       Auslöser auch für den Stückbeginn („Vor Beginn“). Neue
                       Szenen ließen sich in 1.1 nicht öffnen – behoben. Querformat
@@ -645,7 +649,7 @@ body.sperre #app .weiter button,body.sperre #app .steuer button{opacity:.85;tran
 
 <script>
 {
-const VERSION = "1.2";
+const VERSION = "1.3";
 const LOSARTEN = { stichwort: ["Stichwort", "Letzter Satz, z. B. „Gute Nacht!“"], licht: ["Licht", "z. B. Blackout"], musik: ["Musik", "z. B. Umbaumusik setzt ein"], vorhang: ["Vorhang", "z. B. Vorhang fällt"], abgang: ["Abgang", "z. B. Richter geht ab"], ereignis: ["Ereignis", "z. B. Applaus, Klingel"] };
 const PFARBEN = ["#2563eb", "#be185d", "#047857", "#b45309", "#7c3aed", "#0e7490", "#b91c1c", "#4d7c0f"];
 const PALT = { "#db2777": "#be185d", "#059669": "#047857", "#d97706": "#b45309", "#0891b2": "#0e7490", "#dc2626": "#b91c1c", "#65a30d": "#4d7c0f" };
@@ -851,13 +855,13 @@ $("frageJa").onclick = () => { $("frage").classList.remove("an"); const c = frag
 $("frage").addEventListener("click", e => { if (e.target === $("frage")) $("frageNein").onclick(); });
 
 let toastCb = null, toastTimer = null;
-function toast(text, rueck) {
+function toast(text, rueck, dauer) {
   $("toastText").textContent = text; toastCb = rueck || null;
   $("toastKnopf").style.display = rueck ? "" : "none";
   // Im Ablauf liegt die Meldung genau auf der oberen Knopfreihe unten (−1/+1 bzw. Zweitknopf),
   // damit sie weder Auslöser noch Aufgaben verdeckt
   $("toast").classList.add("an"); mehrPruefen();
-  clearTimeout(toastTimer); toastTimer = setTimeout(toastWeg, rueck ? 6000 : 2500);
+  clearTimeout(toastTimer); toastTimer = setTimeout(toastWeg, dauer || (rueck ? 6000 : 2500));
 }
 // Verkleinert den Alarm-Inhalt, falls er nicht ganz auf den Bildschirm passt
 function alarmEinpassen() {
@@ -1024,16 +1028,46 @@ function piep(einmal) {
   } catch (e) {}
 }
 
-/* Bildschirm wach halten */
-let sperre = null;
-async function wach() {
-  const soll = view === "lauf" && R && R.phase !== "ende";
-  try {
-    if (soll && !sperre && navigator.wakeLock) { sperre = await navigator.wakeLock.request("screen"); sperre.addEventListener("release", () => { sperre = null; }); }
-    else if (!soll && sperre) { await sperre.release(); sperre = null; }
-  } catch (e) {}
+/* Bildschirm wach halten: solange der Ablauf läuft, geht das Display nicht aus.
+   1. Wake-Lock-Schnittstelle (Safari ab iOS 16.4, Chrome, Edge).
+   2. Zusätzlich auf iPhone/iPad – und überall, wo 1. fehlt oder scheitert – ein unsichtbares,
+      stummes Endlos-Video (2 s, schwarz, 64 px). Ältere iOS-Fassungen und Web-Apps auf dem
+      Home-Bildschirm vor iOS 18.4 halten das Display nur damit wach. */
+let sperre = null, wachVideo = null, wachWarnung = false;
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const WACH_MP4 = "data:video/mp4;base64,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";
+const WACH_WEBM = "data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAOyEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggOc7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECfQAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYhDx9nepT10SpyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhAX14QDgibCBQLqBQJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDBzc9ZjwItjxYhDx9nepT10SmfIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDIuMDAwMDAwMDAwAB9DtnVB9+eBAKOqgQAAgPACAJ0BKkAAQAAARwiFhYiFhIgCAgAGcDxCYAqyIPcwAP7/q1CAo5aBAGQA0QEAARAQABgAGFgv9AAIjoAAo5aBAMgA0QEAARAQABgAGFgv9AAIjoAAo5aBASwA0QEAARAQABgAGFgv9AAIjoAAo5aBAZAA0QEAARAQABgAGFgv9AAIjoAAo5aBAfQA0QEAARAQABgAGFgv9AAIjoAAo5aBAlgA0QEAARAQABgAGFgv9AAIjoAAo5aBArwA0QEAARAQFGAAYWC/0AAiOgAAo5aBAyAA0QEAARAQABgAGFgv9AAIjoAAo5aBA4QA0QEAARAQABgAGFgv9AAIjoAAo5aBA+gA0QEAARAQABgAGFgv9AAIjoAAo5aBBEwA0QEAARAQABgAGFgv9AAIjoAAo5aBBLAA0QEAARAQABgAGFgv9AAIjoAAo5aBBRQA0QEAARAQABgAGFgv9AAIjoAAo5aBBXgA0QEAARAQABgAGFgv9AAIjoAAo5aBBdwA0QEAARAQABgAGFgv9AAIjoAAo5aBBkAA0QEAARAQABgAGFgv9AAIjoAAo5aBBqQA0QEAARAQABgAGFgv9AAIjoAAo5aBBwgA0QEAARAQFGAAYWC/0AAiOgAAo5aBB2wA0QEAARAQABgAGFgv9AAIjoAAHFO7a5G7j7OBALeK94EB8YIBn/CBAw==";
+function videoAn() {
+  if (!wachVideo) {
+    const v = document.createElement("video");
+    v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.muted = true; v.loop = true; v.setAttribute("aria-hidden", "true"); v.title = "";
+    v.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1";
+    for (const [src, typ] of [[WACH_MP4, "video/mp4"], [WACH_WEBM, "video/webm"]]) { const q = document.createElement("source"); q.src = src; q.type = typ; v.appendChild(q); }
+    document.body.appendChild(v); wachVideo = v;
+  }
+  const pr = wachVideo.play();
+  if (pr && pr.catch) pr.catch(() => {
+    // Nur wenn auch die Wake-Lock-Schnittstelle nicht greift: einmal darauf hinweisen
+    if (!sperre && !wachWarnung && view === "lauf") { wachWarnung = true; toast("Display bleibt evtl. nicht an – automatische Sperre auf „Nie“ stellen", null, 8000); }
+  });
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { wach(); tick(); } });
+function videoAus() { if (wachVideo && !wachVideo.paused) wachVideo.pause(); }
+function wach() {
+  const soll = view === "lauf" && R && R.phase !== "ende" && !document.hidden;
+  // Video zuerst und ohne await, damit es noch innerhalb des Antippens startet
+  if (soll && (IOS || !navigator.wakeLock)) videoAn(); else if (!soll) videoAus();
+  (async () => {
+    try {
+      if (soll && !sperre && navigator.wakeLock) { sperre = await navigator.wakeLock.request("screen"); sperre.addEventListener("release", () => { sperre = null; if (!document.hidden) wach(); }); }
+      else if (!soll && sperre) { const s = sperre; sperre = null; await s.release(); }
+    } catch (e) { sperre = null; if (soll) videoAn(); }
+  })();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { wach(); tick(); } else videoAus(); });
+// Für Tests: Zustand des Wachhaltens abfragen
+window.wachZustand = () => ({ lock: !!sperre, video: !!(wachVideo && !wachVideo.paused), ios: IOS });
+// iOS lässt ein Video teils erst nach einer Berührung laufen: bei jedem Tippen im Ablauf nachziehen
+document.addEventListener("touchend", () => { if (view === "lauf" && R && R.phase !== "ende" && (!sperre || IOS) && (!wachVideo || wachVideo.paused)) wach(); }, { passive: true });
 
 /* ---------- Ansichten ---------- */
 function render() {
@@ -1348,7 +1382,7 @@ function blattEinstellungen() {
       <li>Kurz vor Szenenende blinkt der ganze Bildschirm. Antippen – dann steht da in Ruhe, was zu tun ist.</li>
       <li>Nach dem Umbau „Umbau fertig“ tippen. Die Zeit der nächsten Szene läuft.</li>
     </ol>
-    <p><b>Vor der Vorstellung:</b> In den Geräte-Einstellungen unter „Anzeige &amp; Helligkeit“ die automatische Sperre auf „Nie“ stellen, sonst geht der Bildschirm aus und es blinkt nichts. Helligkeit herunterdrehen und das Gerät so hinlegen, dass das Blinken nicht in den Saal leuchtet.</p>
+    <p><b>Vor der Vorstellung:</b> Gerät laden. Während des Ablaufs bleibt das Display von selbst an. Helligkeit herunterdrehen und das Gerät so hinlegen, dass das Blinken nicht in den Saal leuchtet.</p>
     <p><b>Nach einem Update:</b> Oben unter „Daten“ auf „App neu laden“ tippen und unten die Versionsnummer prüfen.</p>
     <p>Noch dunkler geht es unter „Bedienungshilfen → Anzeige &amp; Textgröße → Weißpunkt reduzieren“.</p></div></section>
     <p class="mut" style="text-align:center;font-size:14px">Umbau-Taktgeber · Version ${VERSION}</p>`)}`, "einst");
@@ -1474,10 +1508,8 @@ function losGehts(k) {
       ${ichAuswahl("start")}</div></div></section>`)}`, "ichstart");
     return;
   }
-  const los = () => { R = null; if (k === 0 && hatVorBeginn()) { R = { phase: "vorher", idx: 0, beginn: null }; laufSpeichern(); view = "lauf"; render(); wach(); } else starte(k); };
-  if (lsGet(LH)) { los(); return; }
-  frage("Bevor es losgeht:\nStell in den Geräte-Einstellungen unter „Anzeige & Helligkeit“ die automatische Sperre auf „Nie“. Sonst geht der Bildschirm aus und es blinkt nichts.\nGerät geladen? Der Bildschirm bleibt bis zum Schluss an.", "Verstanden, starten",
-    () => { lsSet(LH, "1"); los(); });
+  // Kein Hinweis auf die automatische Sperre mehr: die App hält das Display während des Ablaufs selbst an
+  R = null; if (k === 0 && hatVorBeginn()) { R = { phase: "vorher", idx: 0, beginn: null }; laufSpeichern(); view = "lauf"; render(); wach(); } else starte(k);
 }
 
 document.addEventListener("click", e => {

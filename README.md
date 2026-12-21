@@ -21,7 +21,7 @@ anhalten, eine Szene neu beginnen lassen, zu einer Szene springen oder die dunkl
 
 ## Vor der Vorstellung
 
-- Automatische Sperre auf „Nie“ stellen (Einstellungen → Anzeige & Helligkeit), sonst geht der Bildschirm aus.
+- Gerät laden. Während des Ablaufs bleibt das Display von selbst an – die automatische Sperre muss nicht umgestellt werden.
 - Helligkeit herunterdrehen und das Gerät so hinlegen, dass das Blinken nicht in den Saal leuchtet.
 - Offene Seitenbühne? In den Einstellungen „Dezent blinken“ einschalten: Dann blinkt nur ein farbiger Rahmen. Ab Szenenende blinkt es ohnehin nicht mehr.
 - Nach einem Update in den Einstellungen unter „Daten“ auf „App neu laden“ tippen. Die Versionsnummer steht ganz unten in den Einstellungen.
