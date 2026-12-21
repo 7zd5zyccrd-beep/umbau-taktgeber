@@ -3,6 +3,12 @@
   Umbau-Taktgeber
 
   Änderungsliste
+  v1.4 · 21.12.2026 · „Umbau während dieser Szene“ (optional, im Szenen-Blatt): Zeitpunkt
+                      ab Szenenbeginn, Auslöser, Aufgaben mit Personen. Blinkt kurz
+                      vorher, Antippen zeigt die Aufgaben, „Erledigt“ führt zurück –
+                      die Szenen-Uhr läuft dabei weiter, egal wie lange es dauert.
+                      Marke im Zeitbalken, Vorschau in der laufenden Szene, Eintrag
+                      in der Übersicht. Szenenende hat Vorrang.
   v1.3 · 21.12.2026 · Display bleibt während des Ablaufs von selbst an (Wake Lock,
                       auf iPhone/iPad zusätzlich stummes Hintergrundvideo). Der
                       Hinweis „automatische Sperre auf Nie“ entfällt; er erscheint
@@ -143,6 +149,18 @@ svg{display:block}
 .ub .pkt i{display:block;width:22px;height:22px;border-radius:5px}
 .ub .karte{background:var(--sf);border-radius:var(--r);padding:10px 14px;display:grid;gap:2px;border-left:6px solid var(--blink)}
 .ub.vb .karte{border-left-color:var(--ink)}
+/* Umbau während der Szene */
+.zwpkt{display:block;width:100%;height:100%;border-radius:50%;border:4px solid var(--blink);background:var(--bg);box-sizing:border-box}
+.ub.zw .pkt i{width:18px;height:18px}
+.ub .pkt i.zwpkt,.abtitel i.zwpkt{border-radius:50%}
+.ub.zw .karte{border-left-style:dashed;padding-top:8px;padding-bottom:8px}
+.zwzeile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 0;min-height:52px;border-bottom:1px solid var(--line);font-size:16px}
+.zwzeile .zahl{color:var(--mut);font-weight:700}
+.zwzeile small{display:block;color:var(--mut);font-size:14px}
+.zwzeile svg{width:18px;height:18px;opacity:.5}
+.zeitbalken .zwmarke{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--blink);box-shadow:0 0 0 1.5px var(--ink);z-index:1}
+.zeitbalken .zwmarke.erl{opacity:.35}
+#alarm .a8{display:block;font-size:max(.5em,14px);font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:4px}
 .ub .karte .t{font-weight:700;font-size:16px;line-height:1.25}
 .ub .karte .m{color:var(--mut);font-size:14px}
 .ub.leer .zeile{min-height:44px}
@@ -649,7 +667,7 @@ body.sperre #app .weiter button,body.sperre #app .steuer button{opacity:.85;tran
 
 <script>
 {
-const VERSION = "1.3";
+const VERSION = "1.4";
 const LOSARTEN = { stichwort: ["Stichwort", "Letzter Satz, z. B. „Gute Nacht!“"], licht: ["Licht", "z. B. Blackout"], musik: ["Musik", "z. B. Umbaumusik setzt ein"], vorhang: ["Vorhang", "z. B. Vorhang fällt"], abgang: ["Abgang", "z. B. Richter geht ab"], ereignis: ["Ereignis", "z. B. Applaus, Klingel"] };
 const PFARBEN = ["#2563eb", "#be185d", "#047857", "#b45309", "#7c3aed", "#0e7490", "#b91c1c", "#4d7c0f"];
 const PALT = { "#db2777": "#be185d", "#059669": "#047857", "#d97706": "#b45309", "#0891b2": "#0e7490", "#dc2626": "#b91c1c", "#65a30d": "#4d7c0f" };
@@ -705,7 +723,8 @@ function beispielRoh() {
         aufgaben: [A("Sofa nach hinten links", "p1", "p2"), A("Teppich einrollen und raus", "p2"), A("Gartenbank in die Mitte", "p1", "p2"), A("Blumenkübel rechts vorne", "p3")] },
       { id: uid(), name: "2. Akt – Garten", dauer: 9 * 60, vorwarnung: 45, umbauTitel: "Garten → Küche", los: { art: "licht", text: "Blackout nach dem Mondlicht" },
         aufgaben: [A("Gartenbank raus", "p1", "p2"), A("Küchentisch und 2 Stühle rein", "p1", "p3"), A("Telefon auf den Tisch (Requisite!)", "p2"), A("Lampe über dem Tisch einschalten", "p3")] },
-      { id: uid(), name: "3. Akt – Küche", dauer: 15 * 60, vorwarnung: null, umbauTitel: "", aufgaben: [] }
+      { id: uid(), name: "3. Akt – Küche", dauer: 15 * 60, vorwarnung: null, umbauTitel: "", aufgaben: [],
+        zwischen: [{ id: uid(), titel: "Brief kommt durchs Fenster", nach: 6 * 60, los: { art: "stichwort", text: "Ist da draußen jemand?" }, aufgaben: [A("Brief von außen durchs Küchenfenster schieben", "p3")] }] }
     ]
   };
 }
@@ -730,6 +749,14 @@ function norm(d) {
     // Auslöser: woran man den Beginn des Umbaus erkennt (unabhängig von der Uhr)
     x.los = Object.assign({ art: "stichwort", text: "", bereit: "" }, x.los || {});
     if (!LOSARTEN[x.los.art]) x.los.art = "stichwort";
+    // Umbauten während der Szene (offene Verwandlung, Requisite in der Gasse …): Zeitpunkt ab Szenenbeginn
+    x.zwischen = (Array.isArray(x.zwischen) ? x.zwischen : []).map(z => {
+      const y = Object.assign({ id: uid(), titel: "", nach: 60, aufgaben: [] }, z);
+      y.nach = Math.max(0, +y.nach || 0); y.aufgaben = normA(y.aufgaben);
+      y.los = Object.assign({ art: "stichwort", text: "", bereit: "" }, y.los || {});
+      if (!LOSARTEN[y.los.art]) y.los.art = "stichwort";
+      return y;
+    });
     return x;
   });
   // Handgriffe vor Beginn der Vorstellung (Bühne einrichten)
@@ -789,6 +816,14 @@ const vorw = s => eigeneVorw(s) ? +s.vorwarnung : +D.vorwarnung;
 const aufgabenVon = s => s.aufgaben.filter(a => a.text.trim());
 const hatUmbau = s => !!(s && (s.umbauTitel.trim() || aufgabenVon(s).length || hatLos(s)));
 const hatLos = s => !!(s && s.los && s.los.text.trim());
+// Umbauten während einer Szene: nur die mit Inhalt, nach Zeitpunkt sortiert
+const zwHatInhalt = z => !!(z.titel.trim() || aufgabenVon(z).length || hatLos(z));
+const zwVon = s => (s && s.zwischen || []).filter(zwHatInhalt).slice().sort((a, b) => a.nach - b.nach);
+const zwName = (z, s, i) => z.titel.trim() || "Umbau während " + szName(s, i);
+// Im Ablauf: wie weit die Szene ist (±1 Min verschiebt nur das Ende, nicht den Beginn)
+const szVergangen = () => { const s = R && D.szenen[R.idx]; return s ? (+s.dauer || 0) + (R.plus || 0) - rest() : 0; };
+const zwAktiv = () => { if (!R || R.phase !== "szene" || !R.zw) return null; const s = D.szenen[R.idx]; return (s && s.zwischen || []).find(z => z.id === R.zw.id) || null; };
+const zwNaechster = () => { const s = R && D.szenen[R.idx]; if (!s) return null; return zwVon(s).find(z => !(R.zfertig || []).includes(z.id)) || null; };
 const hatBereit = s => !!(s && s.los && (s.los.bereit || "").trim());
 // „Stichwort: „…““ bzw. „Licht: aus“
 const losText = s => { const a = LOSARTEN[s.los.art] || LOSARTEN.stichwort, t = s.los.text.trim(); return s.los.art === "stichwort" ? `„${t}“` : t; };
@@ -976,12 +1011,18 @@ function tick() {
   const s = D.szenen[R.idx];
   if (R.phase === "szene" && s && R.pause == null) {
     const r = rest();
-    if (hatUmbau(s)) { if (r <= vorw(s)) { R.phase = "alarm"; laufSpeichern(); if (blattArt) blattWeg(); $("frage").classList.remove("an"); frageCb = null; render(); return; } }
+    if (hatUmbau(s)) { if (r <= vorw(s)) {
+      // Szenenende hat Vorrang: offene Umbauten während der Szene gelten als erledigt
+      if (R.zw || zwNaechster()) { R.zfertig = [...(R.zfertig || []), ...zwVon(s).map(z => z.id)]; R.zw = null; }
+      R.phase = "alarm"; laufSpeichern(); if (blattArt) blattWeg(); $("frage").classList.remove("an"); frageCb = null; render(); return; } }
     // Ohne Umbau: nächste Szene ab dem geplanten Ende (holt Zeit nach, wenn der Bildschirm aus war)
     else if (r <= 0 && D.szenen[R.idx + 1]) { starte(R.idx + 1, R.ende); tick(); return; }
+    // Umbau während der Szene: blinkt die Vorwarnzeit vor dem eingetragenen Zeitpunkt
+    if (!R.zw) { const z = zwNaechster();
+      if (z && szVergangen() >= z.nach - vorw(s)) { R.zw = { id: z.id, stufe: "alarm" }; laufSpeichern(); if (blattArt) blattWeg(); $("frage").classList.remove("an"); frageCb = null; render(); return; } }
   }
   zeit();
-  if (R.phase === "alarm") piep();
+  if (R.phase === "alarm" || (R.phase === "szene" && R.zw && R.zw.stufe === "alarm")) piep();
 }
 setInterval(tick, 250);
 
@@ -999,14 +1040,17 @@ function zeit() {
   const ul = $("ubLabel"), uu = $("ubUhr");
   if (ul && uu) { ul.textContent = r > 0 ? "Szene endet in ca." : "Umbau läuft seit"; uu.textContent = mmss(r > 0 ? Math.ceil(r) : -r); }
   const sa = $("szeneAus"); if (sa) sa.innerHTML = r > 0 ? (hatLos(s) ? "Los ist schon gefallen" : "Szene ist schon zu Ende") + "<small>Umbau-Uhr startet jetzt</small>" : "Szene ist erst jetzt zu Ende<small>Umbau-Uhr startet neu</small>";
-  const a3 = $("a3"); if (a3) a3.textContent = txt;
-  if (R.phase === "alarm") {
+  const za = zwAktiv();
+  const a3 = $("a3"); if (a3) a3.textContent = za ? (za.nach - szVergangen() > 0 ? "in " + mmss(Math.ceil(za.nach - szVergangen())) : "jetzt") : txt;
+  if (R.phase === "alarm" && !za) {
     if ($("alarm").classList.contains("ruhig") !== (r <= 0)) { $("alarm").classList.toggle("ruhig", r <= 0); alarmEinpassen(); }
     const a4 = $("alarm").querySelector(".a4"); if (a4) a4.innerHTML = r <= 0 ? "Tippen, um zu lesen<small>Szene überzieht</small>" : "Tippen, um zu lesen";
   }
   const gz = $("gesamtzeit"); if (gz) gz.textContent = "Seit Beginn " + mmss((Date.now() - R.beginn) / 1000);
-  const wl = $("warnLabel");
+  const wl = $("warnLabel"), zn = R.phase === "szene" && !R.zw ? zwNaechster() : null, zr = zn ? zn.nach - vorw(s) - szVergangen() : 0;
+  const zv = $("zwIn"); if (zv && zn) zv.textContent = zn.nach - szVergangen() > 0 ? "· in " + mmss(Math.ceil(zn.nach - szVergangen())) : "· jetzt";
   if (wl) wl.textContent = R.pause != null ? "Angehalten"
+    : zn && (!hatUmbau(s) || zr < r - vorw(s)) ? (zr > 0 ? "Blinkt in " + mmss(Math.ceil(zr)) : "Blinkt jetzt")
     : hatUmbau(s) ? (r > vorw(s) ? "Blinkt in " + mmss(Math.ceil(r - vorw(s))) : "Blinkt jetzt")
     : D.szenen[R.idx + 1] ? (r > 5 ? "Weiter bei 0:00 von selbst" : r > 0 ? "Gleich geht es von selbst weiter" : "") : (r > 0 ? "Letzte Szene" : "Läuft über die Zeit");
 }
@@ -1072,15 +1116,16 @@ document.addEventListener("touchend", () => { if (view === "lauf" && R && R.phas
 /* ---------- Ansichten ---------- */
 function render() {
   design();
-  document.body.classList.toggle("imUmbau", view === "lauf" && !!R && (R.phase === "umbau" || R.phase === "vorher"));
+  document.body.classList.toggle("imUmbau", view === "lauf" && !!R && (R.phase === "umbau" || R.phase === "vorher" || !!(zwAktiv() && R.zw.stufe === "offen")));
   document.body.classList.toggle("imLauf", view === "lauf" && !!R);
   if (view === "lauf" && R) renderLauf(); else { view = "liste"; renderListe(); }
   const a = $("alarm");
-  if (view === "lauf" && R && R.phase === "alarm") {
-    const s = D.szenen[R.idx];
+  const zA = view === "lauf" && zwAktiv() && R.zw.stufe === "alarm" ? zwAktiv() : null;
+  if (view === "lauf" && R && (R.phase === "alarm" || zA)) {
+    const sz = D.szenen[R.idx], s = zA || sz;
     const p = ichP(), meine = p ? aufgabenVon(s).filter(x => x.personen.includes(p.id)) : [], n = meine.length;
-    a.innerHTML = `<div class="ah"><div class="al"><div class="a1">UMBAU</div><div class="a2">${escT(ubName(s, R.idx))}</div><div class="a3 zahl" id="a3"></div></div><div class="ar">${hatBereit(s) ? `<div class="a7">Bereit bei: ${esc(s.los.bereit.trim())}</div>` : ""}${hatLos(s) ? `<div class="a6"><span>Los bei ${esc(losArt(s))}</span>${esc(losText(s))}</div>` : ""}${p ? `<div class="a5">${esc(pName(p))}: ${n ? esc(meine[0].text.replace(/\*/g, "")) + (n > 1 ? ` <span class="mehr">und ${n - 1} weitere</span>` : "") : "keine eigene Aufgabe"}</div>` : ""}<div class="a4">Tippen, um zu lesen</div></div>`;
-    a.classList.toggle("dezent", !!D.dezent); a.classList.add("an"); zeit(); alarmEinpassen();
+    a.innerHTML = `<div class="ah"><div class="al"><div class="a1">UMBAU</div><div class="a2">${zA ? '<span class="a8">Während der Szene</span>' : ""}${escT(zA ? zwName(zA, sz, R.idx) : ubName(sz, R.idx))}</div><div class="a3 zahl" id="a3"></div></div><div class="ar">${hatBereit(s) ? `<div class="a7">Bereit bei: ${esc(s.los.bereit.trim())}</div>` : ""}${hatLos(s) ? `<div class="a6"><span>Los bei ${esc(losArt(s))}</span>${esc(losText(s))}</div>` : ""}${p ? `<div class="a5">${esc(pName(p))}: ${n ? esc(meine[0].text.replace(/\*/g, "")) + (n > 1 ? ` <span class="mehr">und ${n - 1} weitere</span>` : "") : "keine eigene Aufgabe"}</div>` : ""}<div class="a4">Tippen, um zu lesen</div></div>`;
+    a.classList.toggle("dezent", !!D.dezent); if (zA) a.classList.remove("ruhig"); a.classList.add("an"); zeit(); alarmEinpassen();
   } else if (!a.dataset.test) a.classList.remove("an");
   requestAnimationFrame(mehrPruefen);
 }
@@ -1108,8 +1153,11 @@ function renderListe() {
     const rechts = sortier
       ? `<span class="pfeile"><button data-act="hoch" data-i="${i}" aria-label="${escT(szName(s, i))} nach oben" ${i === 0 ? "disabled" : ""}>${ICON.hoch}</button><button data-act="runter" data-i="${i}" aria-label="${escT(szName(s, i))} nach unten" ${i === n - 1 ? "disabled" : ""}>${ICON.runter}</button></span>`
       : "";
+    const zw = sortier ? "" : zwVon(s).map(z => { const k = s.zwischen.indexOf(z), az = aufgabenVon(z).length;
+      return `<li class="ub zw"><button class="zeile" data-act="zwBearb" data-i="${i}" data-z="${k}"><span class="pkt"><i class="zwpkt"></i></span>
+        <span class="karte"><span class="t"><span class="mut zahl">ca. ${mmss(z.nach)}&nbsp;·</span> ${escT(zwName(z, s, i))}</span><span class="m">während der Szene${az ? " · " + az + (az === 1 ? " Aufgabe" : " Aufgaben") : ""}</span>${hatLos(z) ? `<span class="m losm">Los bei ${esc(losArt(z))}: ${esc(losText(z))}</span>` : ""}</span></button></li>`; }).join("");
     return `<li class="sz"><button class="zeile" data-act="${sortier ? "" : "szBearb"}" data-i="${i}"><span class="pkt">${i + 1}</span>
-        <span class="nm">${escT(szName(s, i))}</span>${sortier ? "" : `<span class="du zahl">${dauerText(s.dauer)}</span>`}</button>${rechts}</li>${ub}`;
+        <span class="nm">${escT(szName(s, i))}</span>${sortier ? "" : `<span class="du zahl">${dauerText(s.dauer)}</span>`}</button>${rechts}</li>${zw}${ub}`;
   }).join("");
   const kopfKnoepfe = sortier ? "" : `${n > 1 ? `<button class="tk" data-act="sortieren" aria-label="Sortieren">${ICON.sort}<span class="breitnur">Sortieren</span></button>` : ""}
       <button class="tk" data-act="einstellungen" aria-label="Einstellungen">${ICON.zahnrad}</button>`;
@@ -1166,16 +1214,34 @@ function renderLauf() {
         ${liste.length ? ichZeile(liste) + `<ol class="aufgaben${ichP() ? " mit-ich" : ""}">${liste.map(a => `<li${zuordStil(a)}><span>${aufgabeVoll(a)}</span></li>`).join("")}</ol>` : '<p class="keine">Keine Aufgaben eingetragen.</p>'}
         <div class="weiter"><button class="haupt" data-act="stueckBeginnt"><span>Stück beginnt<small>Szene 1 startet · Zeit läuft</small></span></button></div>
       </div>`;
+  } else if (R.phase === "szene" && zwAktiv() && R.zw.stufe === "offen") {
+    // Umbau während der Szene: ruhige Ansicht wie beim Umbau, die Szenen-Uhr läuft weiter
+    const z = zwAktiv(), liste = aufgabenVon(z), rest2 = zwVon(s).filter(y => !(R.zfertig || []).includes(y.id) && y.id !== z.id);
+    inhalt = `<div class="links">
+        <span class="ubkopf streifen">UMBAU WÄHREND DER SZENE</span>
+        <div class="szname" style="margin-top:10px">${escT(zwName(z, s, R.idx))}</div>
+        ${losHtml({ los: Object.assign({}, z.los, { bereit: "" }) }, "gross")}
+        <div class="ubblock"><div class="ubzeit"><div class="uhrlabel" id="ubLabel"></div>
+        <div class="uhr mittel zahl" id="ubUhr" role="timer"></div></div><div class="zusatzplatz"></div></div>
+        <div class="zeitzeile zahl"><span>in ${escT(szName(s, R.idx))}</span><span id="gesamtzeit"></span></div>
+      </div>
+      <div class="rechts">
+        ${liste.length ? ichZeile(liste) + `<ol class="aufgaben${ichP() ? " mit-ich" : ""}">${liste.map(a => `<li${zuordStil(a)}><span>${aufgabeVoll(a)}</span></li>`).join("")}</ol>` : '<p class="keine">Keine einzelnen Aufgaben eingetragen.</p>'}
+        <div class="weiter"><button class="haupt" data-act="zwFertig"><span>Erledigt<small>Zurück zur laufenden Szene</small></span></button></div>
+      </div>`;
   } else if (R.phase === "szene") {
     const liste = aufgabenVon(s), d = +s.dauer || 1, w = Math.min(100, vorw(s) / d * 100);
-    const vorschau = hatUmbau(s)
+    const zn = zwNaechster(), zl = zn ? aufgabenVon(zn) : [];
+    const vorschau = zn
+      ? `<div class="vorschau zw"><div class="t"><span class="k">Während der Szene <span class="zahl" id="zwIn"></span></span> ${escT(zwName(zn, s, R.idx))}</div>${losHtml(zn, "klein")}${zl.length ? `<ol>${zl.map(a => `<li${zuordStil(a)}><span class="zf">${aufgabeVoll(a)}</span></li>`).join("")}</ol>` : ""}</div>`
+      : hatUmbau(s)
       ? `<div class="vorschau"><div class="t"><span class="k">Danach umbauen</span> ${escT(ubName(s, R.idx))}</div>${losHtml(s, "klein")}${liste.length ? `<ol>${liste.map(a => `<li${zuordStil(a)}><span class="zf">${aufgabeVoll(a)}</span></li>`).join("")}</ol>` : ""}</div>`
       : `<div class="vorschau ohne"><div class="k">Danach</div><div class="t">${nx ? "Kein Umbau, weiter mit " + escT(szName(nx, R.idx + 1)) : "Letzte Szene, danach Schluss"}</div></div>`;
     inhalt = `<div class="links">
         <div class="marke"><span class="live ${R.pause != null ? "aus" : ""}"></span>${R.pause != null ? "Zeit angehalten" : "Szene läuft"}</div>
         <div class="szname">${escT(szName(s, R.idx))}</div>
         <div class="uhr zahl" id="uhr" role="timer"></div>
-        <div class="zeitbalken">${hatUmbau(s) ? `<div class="warnab streifen" style="width:${w}%"></div>` : ""}<div class="fuel" id="fuel"></div></div>
+        <div class="zeitbalken">${hatUmbau(s) ? `<div class="warnab streifen" style="width:${w}%"></div>` : ""}<div class="fuel" id="fuel"></div>${zwVon(s).map(z => `<i class="zwmarke${(R.zfertig || []).includes(z.id) ? " erl" : ""}" style="left:${Math.min(100, z.nach / d * 100)}%"></i>`).join("")}</div>
         <div class="zeitzeile zahl"><span id="warnLabel"></span><span id="gesamtzeit"></span></div>
       </div>
       <div class="rechts">${vorschau}
@@ -1202,7 +1268,7 @@ function renderLauf() {
       </div>`;
   }
   $("app").innerHTML = `<div class="lauf">${kopf}<div class="buehne">${inhalt}</div></div>`;
-  const ansicht = R.phase + R.idx;
+  const ansicht = R.phase + R.idx + (R.zw ? R.zw.id + R.zw.stufe : "");
   if (ansicht !== letzteAnsicht) {
     letzteAnsicht = ansicht; sperrBis = Date.now() + 800; scrollTo(0, 0);
     // Sichtbare Rückmeldung: Knöpfe sind kurz gesperrt (gegen Doppeltipps)
@@ -1234,8 +1300,9 @@ document.fonts && document.fonts.ready.then(kopfMitte);
 function hoehe(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
 function blattWeg() { requestAnimationFrame(mehrPruefen); blattArt = null; $("blatt").classList.remove("auf"); $("blatt").innerHTML = ""; }
 function blattZu() {
+  zwAufraeumen();
   if (blattArt === "einst") {
-    const benutzt = new Set(D.szenen.flatMap(s => s.aufgaben.flatMap(a => a.personen)));
+    const benutzt = new Set(D.szenen.flatMap(s => [...s.aufgaben, ...s.zwischen.flatMap(z => z.aufgaben)].flatMap(a => a.personen)));
     const vorher = D.personen.length;
     D.personen = D.personen.filter(p => p.name.trim() || benutzt.has(p.id));
     if (D.personen.length !== vorher) speichern();
@@ -1250,8 +1317,11 @@ const inhaltBlatt = html => `<div class="inhalt" style="padding-bottom:calc(40px
 
 let bi = -1;
 const VB = -2; // bi für „Vor Beginn“
-const bs = () => bi === VB ? D.vorbeginn : D.szenen[bi];
-const neuZeichnen = () => bi === VB ? blattVorBeginn() : blattSzene(bi);
+let bz = -1; // Index eines Umbaus während der Szene, der gerade bearbeitet wird
+const bs = () => bi === VB ? D.vorbeginn : bz >= 0 ? D.szenen[bi]?.zwischen[bz] : D.szenen[bi];
+const neuZeichnen = () => bi === VB ? blattVorBeginn() : bz >= 0 ? blattZwischen(bi, bz) : blattSzene(bi);
+// Leere „Umbau während der Szene“-Einträge entfernen (z. B. angelegt und nichts eingetragen)
+function zwAufraeumen() { let weg = false; D.szenen.forEach(s => { const n = s.zwischen.length; s.zwischen = s.zwischen.filter(zwHatInhalt); weg = weg || s.zwischen.length !== n; }); if (weg) speichern(); }
 const vbListe = () => aufgabenVon(D.vorbeginn);
 const hatVorBeginn = () => vbListe().length > 0 || hatLos(D.vorbeginn);
 function tasksHtml(s) {
@@ -1284,7 +1354,7 @@ function losEditor(s, frageText) {
         <textarea rows="1" class="auto" id="fBereit" data-f="losBereit" placeholder="z. B. Stichwort davor oder „Musik wird leiser“" enterkeyhint="done" autocomplete="off">${esc(s.los.bereit || "")}</textarea></div>`;
 }
 function blattVorBeginn() {
-  bi = VB;
+  bi = VB; bz = -1;
   const s = D.vorbeginn;
   blattAuf(`${kopfBlatt("Vor Beginn")}${inhaltBlatt(`
     <section class="abschnitt"><div class="abtitel"><i class="vbpkt"></i>Bühne einrichten, bevor das Stück beginnt</div><div class="gruppe">
@@ -1296,7 +1366,7 @@ function blattVorBeginn() {
     </div></section>`)}`, "vorbeginn");
 }
 function blattSzene(i, fokus) {
-  bi = i;
+  bi = i; bz = -1;
   if (!D.szenen[i].los) D.szenen[i].los = { art: "stichwort", text: "" };
   const s = D.szenen[i], n = D.szenen.length, eig = eigeneVorw(s);
   let chips = VORW.filter(v => v !== +D.vorwarnung);
@@ -1307,6 +1377,11 @@ function blattSzene(i, fokus) {
       <div class="feld"><span class="lab">Ungefähre Dauer</span>
         <div class="dauer"><input type="number" inputmode="numeric" min="0" id="fMin" data-f="min" value="${Math.floor(s.dauer / 60)}" aria-label="Minuten"><span>Min</span>
         <input type="number" inputmode="numeric" min="0" max="59" id="fSek" data-f="sek" value="${s.dauer % 60}" aria-label="Sekunden"><span>Sek</span></div></div>
+    </div></section>
+    <section class="abschnitt" id="abZw"><div class="abtitel"><i class="zwpkt"></i>Umbau während dieser Szene</div><div class="gruppe">
+      ${s.zwischen.map((z, k) => ({ z, k })).sort((a, b) => a.z.nach - b.z.nach).map(({ z, k }) => `<button class="zwzeile" data-act="zwBearb" data-z="${k}"><span class="zahl">ca. ${mmss(z.nach)}</span><span><b>${escT(zwName(z, s, i))}</b>${aufgabenVon(z).length ? `<small>${aufgabenVon(z).length} ${aufgabenVon(z).length === 1 ? "Aufgabe" : "Aufgaben"}</small>` : ""}</span>${ICON.weiter || "›"}</button>`).join("")}
+      <div class="feld"><button class="tasknew" data-act="zwNeu">+ Umbau während der Szene</button>
+        <small>Für offene Verwandlungen oder Handgriffe, während gespielt wird. Es blinkt kurz vor der eingetragenen Zeit; die Szenen-Uhr läuft dabei einfach weiter – egal, wie lange der Umbau dauert.</small></div>
     </div></section>
     <section class="abschnitt" id="abUmbau"><div class="abtitel"><i class="streifen"></i>Umbau nach dieser Szene</div><div class="gruppe ub">
       <div class="feld"><label for="fUT">Titel</label><input type="text" id="fUT" data-f="umbauTitel" value="${esc(s.umbauTitel)}" placeholder="z. B. Wohnzimmer → Garten" enterkeyhint="done" autocomplete="off"></div>
@@ -1335,6 +1410,29 @@ function blattSzene(i, fokus) {
   }
 }
 
+function blattZwischen(i, k) {
+  bi = i; bz = k;
+  const s = D.szenen[i], z = s.zwischen[k];
+  const spaet = (+s.dauer || 0) && z.nach >= (+s.dauer || 0) - (hatUmbau(s) ? vorw(s) : 0);
+  blattAuf(`${kopfBlatt("In Szene " + (i + 1), "Fertig", "zwZurueck")}${inhaltBlatt(`
+    <section class="abschnitt"><div class="abtitel"><i class="zwpkt"></i>Umbau während „${escT(szName(s, i))}“</div><div class="gruppe">
+      <div class="feld"><label for="fZT">Titel</label><input type="text" id="fZT" data-f="zTitel" value="${esc(z.titel)}" placeholder="z. B. Stuhl rein, Tür wechseln" enterkeyhint="done" autocomplete="off"></div>
+      <div class="feld"><span class="lab">Wann? Ungefähr … nach Szenenbeginn</span>
+        <div class="dauer"><input type="number" inputmode="numeric" min="0" id="fZMin" data-f="zMin" value="${Math.floor(z.nach / 60)}" aria-label="Minuten nach Szenenbeginn"><span>Min</span>
+        <input type="number" inputmode="numeric" min="0" max="59" id="fZSek" data-f="zSek" value="${z.nach % 60}" aria-label="Sekunden nach Szenenbeginn"><span>Sek</span></div>
+        <small>Es blinkt ${sekText(vorw(s)).replace(" ", "\u00a0")} vorher. Den genauen Moment gibt der Auslöser an.</small>
+        <small class="warnung" id="zwWarn" ${spaet ? "" : "hidden"}>Das liegt am Ende der Szene (sie dauert ${dauerText(s.dauer)}) – dann blinkt schon der Umbau danach. Früheren Zeitpunkt wählen.</small></div>
+      ${losEditor(z, "Woran erkennst du, dass es jetzt losgeht – unabhängig von der Uhr?")}
+      <div class="feld"><span class="lab">Was ist zu tun – und wer?</span>
+        ${tasksHtml(z)}
+        <button class="tasknew" data-act="taskNeu">+ Aufgabe</button></div>
+    </div></section>
+    <section class="abschnitt"><div class="aktionen"><button data-act="zwWeg" class="rot breit">${ICON.muell}Diesen Umbau löschen</button></div></section>`)}`, "zw");
+}
+function zwWarnung() {
+  const s = D.szenen[bi], z = s?.zwischen[bz], e = $("zwWarn"); if (!z || !e) return;
+  e.hidden = !((+s.dauer || 0) && z.nach >= (+s.dauer || 0) - (hatUmbau(s) ? vorw(s) : 0));
+}
 function blattEinstellungen() {
   blattAuf(`${kopfBlatt("Einstellungen")}${inhaltBlatt(`
     ${D.personen.length ? `<section class="abschnitt"><h2>Ich bin …</h2><div class="gruppe"><div class="feld">
@@ -1377,6 +1475,7 @@ function blattEinstellungen() {
     <section class="abschnitt"><h2>So funktioniert’s</h2><div class="gruppe text"><ol>
       <li>Szenen in der richtigen Reihenfolge anlegen, jeweils mit ungefährer Dauer.</li>
       <li>Nach jeder Szene eintragen, was umgebaut wird – und wer es macht. Unter „Los bei …“ das Stichwort oder Ereignis, bei dem der Umbau wirklich beginnt.</li>
+      <li>Wird auch während einer Szene umgebaut (offene Verwandlung, Requisite aus der Gasse)? Im Szenen-Blatt „+ Umbau während der Szene“ mit ungefährem Zeitpunkt. Die Szenen-Uhr läuft dabei weiter.</li>
       <li>Optional „Vor Beginn“: Handgriffe zum Einrichten der Bühne. Sie stehen nach „Ablauf starten“ zuerst da; „Stück beginnt“ startet Szene 1. Ohne diese Liste läuft Szene 1 sofort.</li>
       <li>„Ablauf starten“ tippen, wenn die erste Szene beginnt – oder vorher, wenn es eine „Vor Beginn“-Liste gibt.</li>
       <li>Kurz vor Szenenende blinkt der ganze Bildschirm. Antippen – dann steht da in Ruhe, was zu tun ist.</li>
@@ -1428,6 +1527,11 @@ $("blatt").addEventListener("input", e => {
   if ((t.dataset.f === "losText" || t.dataset.f === "losBereit") && bs()) {
     if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, " ");
     bs().los[t.dataset.f === "losText" ? "text" : "bereit"] = t.value; hoehe(t); speichern();
+  } else if (t.dataset.f && bz >= 0 && bi >= 0) {
+    const z = D.szenen[bi]?.zwischen[bz]; if (!z) return;
+    if (t.dataset.f === "zTitel") z.titel = t.value;
+    else z.nach = Math.max(0, parseInt($("fZMin").value) || 0) * 60 + Math.max(0, parseInt($("fZSek").value) || 0);
+    speichern(); zwWarnung();
   } else if (t.dataset.f && bi >= 0) {
     const s = D.szenen[bi]; if (!s) return;
     const f = t.dataset.f;
@@ -1521,6 +1625,20 @@ document.addEventListener("click", e => {
   switch (act) {
     case "szBearb": blattSzene(i); break;
     case "ubBearb": blattSzene(i, "umbau"); break;
+    case "zwBearb": blattZwischen(b.dataset.i != null ? i : bi, +b.dataset.z); break;
+    case "zwNeu": {
+      const s = D.szenen[bi], letzt = Math.max(0, ...s.zwischen.map(z => z.nach));
+      // Vorschlag: Mitte der Szene bzw. nach dem letzten Eintrag
+      const nach = s.zwischen.length ? Math.min(letzt + 60, Math.max(0, (+s.dauer || 0) - 60)) : Math.round((+s.dauer || 0) / 2 / 30) * 30;
+      s.zwischen.push({ id: uid(), titel: "", nach, aufgaben: [], los: { art: "stichwort", text: "", bereit: "" } });
+      blattZwischen(bi, s.zwischen.length - 1); $("fZT")?.focus(); break;
+    }
+    case "zwZurueck": { const k = bi; zwAufraeumen(); if (blattArt === "zw") blattSzene(k); break; }
+    case "zwWeg": {
+      const s = D.szenen[bi], k = bz, weg = s.zwischen.splice(k, 1)[0], si = bi; speichern(); blattSzene(si);
+      if (zwHatInhalt(weg)) toast("Umbau gelöscht", () => { s.zwischen.splice(k, 0, weg); speichern(); if (blattArt === "szene" && bi === si) blattSzene(si); else render(); });
+      break;
+    }
     case "vbBearb": blattVorBeginn(); if (!D.vorbeginn.aufgaben.length && !hatLos(D.vorbeginn)) { D.vorbeginn.aufgaben.push(A("")); speichern(); blattVorBeginn(); fokusTask(0); } break;
     case "stueckBeginnt": mitRueckgaengig("Szene\u00a01 läuft", () => { R = null; starte(0); }); break;
     case "neu":
@@ -1537,6 +1655,7 @@ document.addEventListener("click", e => {
     case "schieb": blattSzene(verschiebe(bi, +b.dataset.d)); break;
     case "duplizieren": {
       const k = Object.assign(kopie(D.szenen[bi]), { id: uid() }); k.aufgaben.forEach(a => { a.id = uid(); });
+      k.zwischen.forEach(z => { z.id = uid(); z.aufgaben.forEach(a => { a.id = uid(); }); });
       D.szenen.splice(bi + 1, 0, k); speichern(); blattSzene(bi + 1);
       toast("Kopie angelegt – du bearbeitest jetzt die Kopie"); break;
     }
@@ -1551,7 +1670,7 @@ document.addEventListener("click", e => {
     }
     case "taskWeg": {
       const s = bs(), k = +b.dataset.k, weg = s.aufgaben.splice(k, 1)[0]; speichern(); neuZeichnen();
-      if (weg.text.trim()) toast("Aufgabe gelöscht", () => { s.aufgaben.splice(k, 0, weg); speichern(); if (blattArt === "szene" || blattArt === "vorbeginn") neuZeichnen(); });
+      if (weg.text.trim()) toast("Aufgabe gelöscht", () => { s.aufgaben.splice(k, 0, weg); speichern(); if (blattArt === "szene" || blattArt === "vorbeginn" || blattArt === "zw") neuZeichnen(); });
       break;
     }
     case "taskPerson": {
@@ -1605,6 +1724,11 @@ document.addEventListener("click", e => {
     case "pause":
       if (R.pause != null) { R.ende = Date.now() + R.pause * 1000; R.pause = null; } else R.pause = rest();
       laufSpeichern(); blattZu(); break;
+    case "zwFertig": {
+      const z = zwAktiv(); if (!z) break;
+      mitRueckgaengig("Zurück zur Szene", () => { R.zfertig = [...(R.zfertig || []), z.id]; R.zw = null; laufSpeichern(); render(); });
+      break;
+    }
     case "minus": case "plus": {
       const d = act === "plus" ? 60 : -60;
       // Keine Rückgängig-Meldung: −1 ist das Gegenstück zu +1, beide bleiben immer erreichbar.
@@ -1612,6 +1736,7 @@ document.addEventListener("click", e => {
       const vorher = kopie(R);
       toastWeg();
       if (R.pause != null) R.pause += d; else R.ende += d * 1000;
+      R.plus = (R.plus || 0) + d;
       laufSpeichern(); tick();
       if (R.phase !== vorher.phase) toast("1 Minute weniger", () => { R = vorher; laufSpeichern(); view = "lauf"; render(); wach(); });
       const u = document.querySelector("#app .uhr"); if (u) { u.classList.remove("ruck"); void u.offsetWidth; u.classList.add("ruck"); }
@@ -1677,6 +1802,7 @@ $("alarm").addEventListener("click", e => {
   e.stopPropagation();
   const a = $("alarm");
   if (a.dataset.test) { delete a.dataset.test; a.classList.remove("an"); return; }
+  if (R && R.phase === "szene" && R.zw && R.zw.stufe === "alarm") { R.zw.stufe = "offen"; laufSpeichern(); render(); sperrBis = Date.now() + 800; return; }
   if (R && R.phase === "alarm") { R.phase = "umbau"; laufSpeichern(); render(); sperrBis = Date.now() + 800; }
 });
 

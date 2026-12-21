@@ -9,6 +9,7 @@ Web-App für die Umbauten bei einem Theaterstück, für iPhone und iPad.
    Jede Aufgabe lässt sich einer oder mehreren Personen zuordnen (Namen antippen).
    Das Team legst du in den Einstellungen unter „Team“ an oder direkt bei einer Aufgabe mit „+ Person“.
    Bei jedem Umbau kannst du unter „Los bei …“ einen Auslöser eintragen: ein Stichwort (letzter Satz) oder ein Ereignis wie Licht, Musik, Vorhang oder Abgang. Er steht in der Vorschau, groß im Blinken und in der Umbau-Ansicht – so weißt du unabhängig von der Uhr, wann es wirklich losgeht.
+   Wird während einer Szene umgebaut (offene Verwandlung, Requisite aus der Gasse), trägst du das im Szenen-Blatt unter „Umbau während dieser Szene“ ein: ungefährer Zeitpunkt ab Szenenbeginn, Auslöser, Aufgaben. Kurz vorher blinkt es, nach „Erledigt“ geht es mit der Szene weiter – deren Uhr läuft dabei einfach weiter.
    Ganz oben in der Übersicht gibt es „Vor Beginn“: Handgriffe, die vor Stückbeginn zu erledigen sind (Möbel auf Anfangsposition, Requisiten prüfen …). Nach „Ablauf starten“ erscheint diese Liste zuerst; „Stück beginnt“ startet Szene 1 und die Zeit.
    Unter „Ich bin …“ (Einstellungen oder Menü im Ablauf, beim ersten Start wird gefragt) wählt jedes Gerät seine Person: eigene Aufgaben werden hervorgehoben, fremde abgeschwächt, und der Alarm nennt die erste eigene Aufgabe.
 3. „Ablauf starten“, wenn die erste Szene beginnt.
